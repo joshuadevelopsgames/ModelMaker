@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Base Model Library — 3D</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useRef, useEffect } = React;
+    const { createRoot } = ReactDOM;
+
+const MOBS = [
+  {
+    name: "Zombie", texKey: "zombie", texW: 64, texH: 64, camDist: 2.8, centerY: 1.0,
+    color: "#5a8731",
+    bones: [
+      {name:"body",pivot:[0,24,0],cubes:[{origin:[-4,12,-2],size:[8,12,4],uv:[16,16]}]},
+      {name:"head",parent:"body",pivot:[0,24,0],cubes:[{origin:[-4,24,-4],size:[8,8,8],uv:[0,0]}]},
+      {name:"hat",parent:"head",pivot:[0,24,0],cubes:[{origin:[-4,24,-4],size:[8,8,8],uv:[32,0],inflate:0.5}]},
+      {name:"leftArm",parent:"body",pivot:[5,22,0],cubes:[{origin:[4,12,-2],size:[4,12,4],uv:[32,48]}]},
+      {name:"rightArm",parent:"body",pivot:[-5,22,0],mirror:true,cubes:[{origin:[-8,12,-2],size:[4,12,4],uv:[40,16]}]},
+      {name:"leftLeg",parent:"body",pivot:[1.9,12,0],cubes:[{origin:[-0.1,0,-2],size:[4,12,4],uv:[16,48]}]},
+      {name:"rightLeg",parent:"body",pivot:[-1.9,12,0],mirror:true,cubes:[{origin:[-3.9,0,-2],size:[4,12,4],uv:[0,16]}]}
+    ]
+  },
+  {
+    name: "Skeleton", texKey: "skeleton", texW: 64, texH: 32, camDist: 2.8, centerY: 1.0,
+    color: "#c1c1c1",
+    bones: [
+      {name:"body",pivot:[0,24,0],cubes:[{origin:[-4,12,-2],size:[8,12,4],uv:[16,16]}]},
+      {name:"head",parent:"body",pivot:[0,24,0],cubes:[{origin:[-4,24,-4],size:[8,8,8],uv:[0,0]}]},
+      {name:"leftArm",parent:"body",pivot:[5,22,0],cubes:[{origin:[4,12,-1],size:[2,12,2],uv:[40,16]}]},
+      {name:"rightArm",parent:"body",pivot:[-5,22,0],mirror:true,cubes:[{origin:[-6,12,-1],size:[2,12,2],uv:[40,16]}]},
+      {name:"leftLeg",parent:"body",pivot:[1.9,12,0],cubes:[{origin:[-0.1,0,-1],size:[2,12,2],uv:[0,16]}]},
+      {name:"rightLeg",parent:"body",pivot:[-1.9,12,0],mirror:true,cubes:[{origin:[-1.9,0,-1],size:[2,12,2],uv:[0,16]}]}
+    ]
+  },
+  {
+    name: "Creeper", texKey: "creeper", texW: 64, texH: 32, camDist: 2.5, centerY: 0.8,
+    color: "#4aa84a",
+    bones: [
+      {name:"body",pivot:[0,6,0],cubes:[{origin:[-4,6,-2],size:[8,12,4],uv:[16,16]}]},
+      {name:"head",parent:"body",pivot:[0,18,0],cubes:[{origin:[-4,18,-4],size:[8,8,8],uv:[0,0]}]},
+      {name:"leg0",parent:"body",pivot:[-2,6,-4],cubes:[{origin:[-4,0,-6],size:[4,6,4],uv:[0,16]}]},
+      {name:"leg1",parent:"body",pivot:[2,6,-4],cubes:[{origin:[0,0,-6],size:[4,6,4],uv:[0,16]}]},
+      {name:"leg2",parent:"body",pivot:[-2,6,4],cubes:[{origin:[-4,0,2],size:[4,6,4],uv:[0,16]}]},
+      {name:"leg3",parent:"body",pivot:[2,6,4],cubes:[{origin:[0,0,2],size:[4,6,4],uv:[0,16]}]}
+    ]
+  },
+  {
+    name: "Villager", texKey: "villager", texW: 64, texH: 64, camDist: 2.8, centerY: 1.0,
+    color: "#6b4226",
+    bones: [
+      {name:"body",pivot:[0,24,0],cubes:[{origin:[-4,12,-3],size:[8,12,6],uv:[16,20]}]},
+      {name:"head",parent:"body",pivot:[0,24,0],cubes:[{origin:[-4,24,-4],size:[8,10,8],uv:[0,0]}]},
+      {name:"nose",parent:"head",pivot:[0,26,0],cubes:[{origin:[-1,23,-6],size:[2,4,2],uv:[24,0],flipEastWestU:true}]},
+      {name:"arms",parent:"body",pivot:[0,22,0],rotation:[-42.97,0,0],cubes:[{origin:[-8,15.95,-2],size:[4,8,4],uv:[44,22]},{origin:[4,15.95,-2],size:[4,8,4],uv:[44,22]},{origin:[-4,16,-2],size:[8,4,4],uv:[40,38]}]},
+      {name:"leftLeg",parent:"body",pivot:[2,12,0],cubes:[{origin:[0,0,-2],size:[4,12,4],uv:[0,22]}]},
+      {name:"rightLeg",parent:"body",pivot:[-2,12,0],mirror:true,cubes:[{origin:[-4,0,-2],size:[4,12,4],uv:[0,22]}]}
+    ]
+  },
+  {
+    name: "Iron Golem", texKey: "iron_golem", texW: 128, texH: 128, camDist: 4.2, centerY: 1.3,
+    color: "#a3a39e",
+    bones: [
+      {name:"body",pivot:[0,31,0],cubes:[{origin:[-9,21,-6],size:[18,12,11],uv:[0,40]},{origin:[-4.5,16,-3],size:[9,5,6],uv:[0,70]}]},
+      {name:"head",parent:"body",pivot:[0,31,-2],cubes:[{origin:[-4,33,-7],size:[8,10,8],uv:[0,0]}]},
+      {name:"nose",parent:"head",pivot:[0,34,-8],cubes:[{origin:[-1,33.5,-9.5],size:[2,4,2],uv:[24,0],flipEastWestU:true}]},
+      {name:"leftArm",parent:"body",pivot:[0,31,0],cubes:[{origin:[9,3.5,-3],size:[4,30,6],uv:[60,21]}]},
+      {name:"rightArm",parent:"body",pivot:[0,31,0],cubes:[{origin:[-13,3.5,-3],size:[4,30,6],uv:[60,58]}]},
+      {name:"leftLeg",parent:"body",pivot:[5,13,0],cubes:[{origin:[1.5,0,-3],size:[6,16,5],uv:[37,0]}]},
+      {name:"rightLeg",parent:"body",pivot:[-4,13,0],cubes:[{origin:[-7.5,0,-3],size:[6,16,5],uv:[60,0]}]}
+    ]
+  },
+  {
+    name: "Phantom", texKey: "phantom", texW: 64, texH: 64, camDist: 3.5, centerY: 1.5,
+    color: "#3b4152",
+    bones: [
+      {name:"body",pivot:[0,24,0],cubes:[{origin:[-3,23,-8],size:[5,3,9],uv:[0,8]}]},
+      {name:"head",parent:"body",pivot:[0,23,-7],cubes:[{origin:[-4,22,-12],size:[7,3,5],uv:[0,0]}]},
+      {name:"tail_base",parent:"body",pivot:[0,24,1],cubes:[{origin:[-2,24,1],size:[3,2,6],uv:[3,20]}]},
+      {name:"tail_tip",parent:"tail_base",pivot:[0,24,7],cubes:[{origin:[-1,24.5,7],size:[1,1,6],uv:[4,29]}]},
+      {name:"left_wing",parent:"body",pivot:[2,24,-8],cubes:[{origin:[2,24,-8],size:[6,2,9],uv:[23,12]}]},
+      {name:"left_wing_tip",parent:"left_wing",pivot:[8,24,-8],cubes:[{origin:[8,24.5,-8],size:[13,1,9],uv:[16,24]}]},
+      {name:"right_wing",parent:"body",pivot:[-3,24,-8],cubes:[{origin:[-9,24,-8],size:[6,2,9],uv:[23,12],mirror:true}]},
+      {name:"right_wing_tip",parent:"right_wing",pivot:[-9,24,-8],cubes:[{origin:[-22,24.5,-8],size:[13,1,9],uv:[16,24],mirror:true}]}
+    ]
+  }
+];
+
+// Java mob box UV unwrap — matches base_models/mob_preview.html (entity +Z back, viewer faces -Z)
+// flipEastWestU: swap U on ±X faces (fixes 2×4×2 nose cubes that map mirrored on lateral quads)
+function buildBedrockCube(origin, size, uvOrigin, texW, texH, inflate = 0, opts = {}) {
+  const flipEW = opts.flipEastWestU === true;
+  const mir = opts.mirror === true;
+  const [ox, oy, oz] = origin;
+  const [w, h, d] = size;
+  const [uvU, uvV] = uvOrigin;
+  const inf = inflate || 0;
+  const s = 1 / 16;
+
+  const x0 = (ox - inf) * s, y0 = (oy - inf) * s, z0 = (oz - inf) * s;
+  const x1 = (ox + w + inf) * s, y1 = (oy + h + inf) * s, z1 = (oz + d + inf) * s;
+
+  const geometry = new THREE.BufferGeometry();
+  const vertices = [];
+  const uvs = [];
+  const normals = [];
+
+  function addFace(v0, v1, v2, v3, normal, fuv, fw, fh, flipU = false) {
+    vertices.push(...v0, ...v1, ...v2, ...v0, ...v2, ...v3);
+    for (let i = 0; i < 6; i++) normals.push(...normal);
+
+    let u0n = fuv[0] / texW;
+    let u1n = (fuv[0] + fw) / texW;
+    if (flipU) {
+      const t = u0n;
+      u0n = u1n;
+      u1n = t;
+    }
+    const v0n = 1 - (fuv[1] + fh) / texH;
+    const v1n = 1 - fuv[1] / texH;
+
+    uvs.push(u0n, v0n, u1n, v0n, u1n, v1n, u0n, v0n, u1n, v1n, u0n, v1n);
+  }
+
+  // +Z plane = entity back; -Z = entity front (see UV_MAPPING_KNOWLEDGE_BASE.md)
+  addFace([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], [uvU + 2 * d + w, uvV + d], w, h, mir);
+  addFace([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], [uvU + d, uvV + d], w, h, mir);
+  addFace([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], [uvU + d, uvV], w, d, mir);
+  addFace([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], [uvU + d + w, uvV], w, d, mir);
+  addFace([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], [uvU + d + w, uvV + d], d, h, mir !== flipEW);
+  addFace([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], [uvU, uvV + d], d, h, mir !== flipEW);
+
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  return geometry;
+}
+
+// Mirror limb: reflect cube X in model space across vertical plane x = pivotX (blocks).
+// Do not use group.scale.x = -1 — it inverts winding and breaks Lambert culling.
+function mirrorGeometryXAroundPivot(geometry, pivotXBlocks, s) {
+  const planeX = pivotXBlocks * s;
+  const pos = geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setX(i, 2 * planeX - pos.getX(i));
+  }
+  pos.needsUpdate = true;
+  geometry.computeVertexNormals();
+}
+
+function boneDepth(bone, byName) {
+  if (!bone.parent || !byName[bone.parent]) return 0;
+  return 1 + boneDepth(byName[bone.parent], byName);
+}
+
+function sortBonesByDepth(bones) {
+  const byName = Object.fromEntries(bones.map((b) => [b.name, b]));
+  return [...bones].sort((a, b) => boneDepth(a, byName) - boneDepth(b, byName));
+}
+
+/** Depth bias + draw order so overlapping cubes (phantom head/body) don’t z-fight. */
+function boneDepthBias(texKey, boneName) {
+  const n = boneName.toLowerCase();
+  if (texKey === "phantom") {
+    if (n === "body") return { factor: 2, units: 2, order: 0 };
+    if (n === "head") return { factor: -4, units: -4, order: 10 };
+    if (n.includes("wing") || n.startsWith("tail")) return { factor: -1, units: -1, order: 4 };
+  }
+  if (n === "body") return { factor: 1, units: 1, order: 0 };
+  if (n === "head" || n === "hat") return { factor: -1, units: -1, order: 2 };
+  if (n === "nose") return { factor: -2, units: -2, order: 5 };
+  if (n.includes("leg")) return { factor: 0, units: 0, order: 3 };
+  return { factor: -2, units: -2, order: 1 };
+}
+
+// Build full mob model from bone definitions
+// Pivots are in model space; child bone groups must use (childPivot - parentPivot) as local
+// position so parts don't double-translate. Cube geometry stays in model space; mesh offset -pivot
+// makes the bone pivot the local origin.
+function buildMobModel(mobDef, texture) {
+  const { bones, texW, texH, texKey } = mobDef;
+  const baseMaterial = new THREE.MeshLambertMaterial({
+    map: texture, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide
+  });
+
+  const sorted = sortBonesByDepth(bones);
+  const pivotByName = Object.fromEntries(bones.map((b) => [b.name, b.pivot]));
+  const boneGroups = {};
+  const root = new THREE.Group();
+  const s = 1 / 16;
+  const tk = texKey || "";
+
+  sorted.forEach((bone) => {
+    const group = new THREE.Group();
+    const [px, py, pz] = bone.pivot;
+    const bias = boneDepthBias(tk, bone.name);
+
+    if (bone.parent && pivotByName[bone.parent]) {
+      const [ppx, ppy, ppz] = pivotByName[bone.parent];
+      group.position.set((px - ppx) * s, (py - ppy) * s, (pz - ppz) * s);
+    } else {
+      group.position.set(px * s, py * s, pz * s);
+    }
+
+    if (bone.rotation) {
+      const [rx, ry, rz] = bone.rotation;
+      group.rotation.set(rx * Math.PI / 180, ry * Math.PI / 180, rz * Math.PI / 180);
+    }
+
+    bone.cubes.forEach((cube) => {
+      const geo = buildBedrockCube(cube.origin, cube.size, cube.uv, texW, texH, cube.inflate ?? 0, {
+        flipEastWestU: cube.flipEastWestU === true,
+        mirror: bone.mirror === true || cube.mirror === true
+      });
+      const mat = baseMaterial.clone();
+      mat.polygonOffset = true;
+      mat.polygonOffsetFactor = bias.factor;
+      mat.polygonOffsetUnits = bias.units;
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.renderOrder = bias.order;
+      mesh.position.set(-px * s, -py * s, -pz * s);
+      group.add(mesh);
+    });
+
+    boneGroups[bone.name] = group;
+
+    if (bone.parent && boneGroups[bone.parent]) {
+      boneGroups[bone.parent].add(group);
+    } else {
+      root.add(group);
+    }
+  });
+
+  return root;
+}
+
+// Single mob viewport component
+function MobViewport({ mob, index }) {
+  const containerRef = useRef(null);
+  const rotYRef = useRef(0);
+  const rotXRef = useRef(mob.texKey === "phantom" ? 0.32 : 0.06);
+  const draggingRef = useRef(false);
+  const lastMouseRef = useRef({ x: 0, y: 0 });
+  const zoomRef = useRef(1);
+  const baseDistRef = useRef(mob.camDist);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    let disposed = false;
+    let animId = 0;
+    const lookY = { current: 0 };
+
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#111113");
+
+    const camera = new THREE.PerspectiveCamera(45, w / h, 0.01, 200);
+    camera.position.set(0, 0, mob.camDist);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(4, 8, 5);
+    scene.add(dirLight);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.2);
+    fillLight.position.set(-2, -3, -1);
+    scene.add(fillLight);
+
+    const grid = new THREE.GridHelper(6, 12, 0x1a2233, 0x131a24);
+    grid.position.y = -0.02;
+    scene.add(grid);
+
+    const textureSrc = "base_models/" + mob.texKey + "/texture.png";
+
+    const onMouseDown = (e) => {
+      draggingRef.current = true;
+      lastMouseRef.current = { x: e.clientX, y: e.clientY };
+    };
+    const onMouseMove = (e) => {
+      if (!draggingRef.current) return;
+      const dx = e.clientX - lastMouseRef.current.x;
+      const dy = e.clientY - lastMouseRef.current.y;
+      rotYRef.current += dx * 0.008;
+      rotXRef.current += dy * 0.005;
+      rotXRef.current = Math.max(-1.2, Math.min(1.2, rotXRef.current));
+      lastMouseRef.current = { x: e.clientX, y: e.clientY };
+    };
+    const onMouseUp = () => { draggingRef.current = false; };
+    const onWheel = (e) => {
+      e.preventDefault();
+      const base = baseDistRef.current;
+      zoomRef.current += e.deltaY * 0.004;
+      zoomRef.current = Math.max(base * 0.45, Math.min(base * 3.2, zoomRef.current));
+    };
+
+    renderer.domElement.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
+
+    let model = null;
+    let loadedTex = null;
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      textureSrc,
+      (tex) => {
+        if (disposed) {
+          tex.dispose();
+          return;
+        }
+        loadedTex = tex;
+        tex.magFilter = THREE.NearestFilter;
+        tex.minFilter = THREE.NearestFilter;
+        tex.encoding = THREE.sRGBEncoding;
+
+        model = buildMobModel(mob, tex);
+        scene.add(model);
+
+        const box = new THREE.Box3().setFromObject(model);
+        const center = new THREE.Vector3();
+        const size = new THREE.Vector3();
+        box.getCenter(center);
+        box.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z, 0.35);
+        lookY.current = -maxDim * 0.12;
+        model.position.sub(center);
+        const baseDist = Math.max(maxDim * 2.4, mob.camDist * 0.85);
+        baseDistRef.current = baseDist;
+        zoomRef.current = baseDist;
+        camera.position.set(0, maxDim * 0.12, baseDist);
+        camera.lookAt(0, lookY.current, 0);
+
+        const animate = () => {
+          animId = requestAnimationFrame(animate);
+          if (!draggingRef.current) {
+            rotYRef.current += 0.004;
+          }
+          model.rotation.y = rotYRef.current;
+          model.rotation.x = rotXRef.current;
+          const z = zoomRef.current;
+          const elev = z * 0.08;
+          camera.position.set(0, elev, z);
+          camera.lookAt(0, lookY.current, 0);
+          renderer.render(scene, camera);
+        };
+        animate();
+      },
+      undefined,
+      () => {
+        if (!disposed) console.warn("Texture load failed:", textureSrc);
+      }
+    );
+
+    return () => {
+      disposed = true;
+      if (animId) cancelAnimationFrame(animId);
+      renderer.domElement.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+      renderer.domElement.removeEventListener("wheel", onWheel);
+      if (container.contains(renderer.domElement)) {
+        container.removeChild(renderer.domElement);
+      }
+      if (model) {
+        model.traverse((o) => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            o.material.map = null;
+            o.material.dispose();
+          }
+        });
+        scene.remove(model);
+      }
+      if (loadedTex) loadedTex.dispose();
+      renderer.dispose();
+    };
+  }, [mob.name, mob.texKey]);
+
+  return (
+    <div style={{ background: "#18181b", borderRadius: 12, overflow: "hidden", border: "1px solid #27272a" }}>
+      <div ref={containerRef} style={{ width: "100%", height: 320, cursor: "grab" }} />
+      <div style={{ padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div>
+          <div style={{ color: "#fafafa", fontSize: 14, fontWeight: 600 }}>{mob.name}</div>
+          <div style={{ color: "#71717a", fontSize: 11, marginTop: 2 }}>
+            {mob.bones.length} bones · {mob.texW}×{mob.texH}px
+          </div>
+        </div>
+        <div style={{
+          background: mob.color, width: 10, height: 10, borderRadius: 3,
+          border: "1px solid rgba(255,255,255,0.15)"
+        }} />
+      </div>
+    </div>
+  );
+}
+
+// Main gallery
+function MobGallery3D() {
+  return (
+    <div style={{
+      background: "#09090b", minHeight: "100vh", padding: "32px 24px",
+      fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    }}>
+      <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+        <div style={{ textAlign: "center", marginBottom: 32 }}>
+          <h1 style={{ color: "#fafafa", fontSize: 28, fontWeight: 300, letterSpacing: "-0.02em", margin: 0 }}>
+            Base Model Library
+          </h1>
+          <p style={{ color: "#71717a", fontSize: 13, marginTop: 8 }}>
+            6 vanilla Java mobs · GeckoLib-style geometry · click-drag to orbit · scroll to zoom
+          </p>
+        </div>
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(3, 1fr)",
+          gap: 16
+        }}>
+          {MOBS.map((mob, i) => (
+            <MobViewport key={mob.name} mob={mob} index={i} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+    createRoot(document.getElementById('root')).render(<MobGallery3D />);
+  </script>
+</body>
+</html>

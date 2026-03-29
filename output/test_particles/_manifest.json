@@ -1,0 +1,27 @@
+{
+  "mod_id": "kingdom20",
+  "package": "kingdom.smp",
+  "custom_particles": [
+    "arcane_dust",
+    "fire_spark"
+  ],
+  "spell_effects": [
+    "arcane_blast"
+  ],
+  "files": {
+    "ModParticles.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/_java/init/ModParticles.java",
+    "ClientParticleEvents.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/_java/client/ClientParticleEvents.java",
+    "ArcaneDustParticle.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/_java/particle/ArcaneDustParticle.java",
+    "arcane_dust.json": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/particles/arcane_dust.json",
+    "arcane_dust_0.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/textures/particle/arcane_dust_0.png",
+    "arcane_dust_1.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/textures/particle/arcane_dust_1.png",
+    "arcane_dust_2.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/textures/particle/arcane_dust_2.png",
+    "arcane_dust_3.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/textures/particle/arcane_dust_3.png",
+    "FireSparkParticle.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/_java/particle/FireSparkParticle.java",
+    "fire_spark.json": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/particles/fire_spark.json",
+    "fire_spark_0.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/textures/particle/fire_spark_0.png",
+    "fire_spark_1.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/textures/particle/fire_spark_1.png",
+    "fire_spark_2.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/assets/kingdom20/textures/particle/fire_spark_2.png",
+    "ArcaneBlastEffect.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_particles/_java/effect/ArcaneBlastEffect.java"
+  }
+}

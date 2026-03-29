@@ -1,0 +1,344 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.kingdom20.evil_evoker",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 1.5,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          1.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "root",
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                12,
+                -3
+              ],
+              "size": [
+                8,
+                12,
+                6
+              ],
+              "uv": [
+                16,
+                20
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                6,
+                -3
+              ],
+              "size": [
+                8,
+                18,
+                6
+              ],
+              "uv": [
+                0,
+                38
+              ],
+              "inflate": 0.5
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                24,
+                -4
+              ],
+              "size": [
+                8,
+                10,
+                8
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "nose",
+          "pivot": [
+            0,
+            26,
+            0
+          ],
+          "parent": "head",
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                23,
+                -6
+              ],
+              "size": [
+                2,
+                4,
+                2
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "right_arm",
+          "pivot": [
+            -5,
+            22,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                12,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                40,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "name": "left_arm",
+          "pivot": [
+            5,
+            22,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                4,
+                12,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                40,
+                46
+              ]
+            }
+          ]
+        },
+        {
+          "name": "arms",
+          "pivot": [
+            0,
+            22,
+            0
+          ],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [
+                -8,
+                16,
+                -2
+              ],
+              "size": [
+                4,
+                8,
+                4
+              ],
+              "uv": [
+                44,
+                22
+              ]
+            },
+            {
+              "origin": [
+                4,
+                16,
+                -2
+              ],
+              "size": [
+                4,
+                8,
+                4
+              ],
+              "uv": [
+                44,
+                22
+              ]
+            },
+            {
+              "origin": [
+                -4,
+                16,
+                -2
+              ],
+              "size": [
+                8,
+                4,
+                4
+              ],
+              "uv": [
+                40,
+                38
+              ]
+            }
+          ]
+        },
+        {
+          "name": "totem",
+          "pivot": [0, 18, 4],
+          "rotation": [0, 180, 0],
+          "parent": "body",
+          "cubes": [
+            {
+              "origin": [-2, 13, 3],
+              "size": [2, 2, 2],
+              "uv": [52, 3],
+              "comment": "right leg — small idol leg"
+            },
+            {
+              "origin": [0, 13, 3],
+              "size": [2, 2, 2],
+              "uv": [52, 3],
+              "comment": "left leg — small idol leg"
+            },
+            {
+              "origin": [-2, 15, 3],
+              "size": [4, 4, 2],
+              "uv": [32, 0],
+              "comment": "totem body — 4w 4h 2d (compact idol torso)"
+            },
+            {
+              "origin": [-5, 17, 3.5],
+              "size": [3, 2, 1],
+              "uv": [44, 0],
+              "comment": "right arm — horizontal, extending outward"
+            },
+            {
+              "origin": [2, 17, 3.5],
+              "size": [3, 2, 1],
+              "uv": [44, 3],
+              "comment": "left arm — horizontal, extending outward"
+            },
+            {
+              "origin": [-2, 19, 3],
+              "size": [4, 4, 2],
+              "uv": [32, 6],
+              "comment": "totem head — 4w 4h 2d (detailed face with emerald eyes)"
+            },
+            {
+              "origin": [-1, 23, 3],
+              "size": [2, 1, 2],
+              "uv": [52, 0],
+              "comment": "crown — small golden crest on top"
+            }
+          ]
+        },
+        {
+          "name": "right_leg",
+          "pivot": [
+            -2,
+            12,
+            0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                -4,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                22
+              ]
+            }
+          ]
+        },
+        {
+          "name": "left_leg",
+          "pivot": [
+            2,
+            12,
+            0
+          ],
+          "parent": "root",
+          "cubes": [
+            {
+              "origin": [
+                0,
+                0,
+                -2
+              ],
+              "size": [
+                4,
+                12,
+                4
+              ],
+              "uv": [
+                0,
+                22
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

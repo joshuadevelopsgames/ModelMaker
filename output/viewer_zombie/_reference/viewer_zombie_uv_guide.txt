@@ -1,0 +1,69 @@
+UV Guide: zombie
+Texture Size: 64x32
+============================================================
+
+## BODY
+   Pivot: (0, 24, 0)
+   Parent: root
+   Cube: size=(8, 12, 4), origin=(-4, 12, -2), uv=(16, 16)
+         top: x= 20, y= 16, w= 8, h= 4  → pixels (20,16) to (28,20)
+      bottom: x= 28, y= 16, w= 8, h= 4  → pixels (28,16) to (36,20)
+        left: x= 16, y= 20, w= 4, h=12  → pixels (16,20) to (20,32)
+       front: x= 20, y= 20, w= 8, h=12  → pixels (20,20) to (28,32)
+       right: x= 28, y= 20, w= 4, h=12  → pixels (28,20) to (32,32)
+        back: x= 32, y= 20, w= 8, h=12  → pixels (32,20) to (40,32)
+
+## HEAD
+   Pivot: (0, 24, 0)
+   Parent: body
+   Cube: size=(8, 8, 8), origin=(-4, 24, -4), uv=(0, 0)
+         top: x=  8, y=  0, w= 8, h= 8  → pixels (8,0) to (16,8)
+      bottom: x= 16, y=  0, w= 8, h= 8  → pixels (16,0) to (24,8)
+        left: x=  0, y=  8, w= 8, h= 8  → pixels (0,8) to (8,16)
+       front: x=  8, y=  8, w= 8, h= 8  → pixels (8,8) to (16,16)
+       right: x= 16, y=  8, w= 8, h= 8  → pixels (16,8) to (24,16)
+        back: x= 24, y=  8, w= 8, h= 8  → pixels (24,8) to (32,16)
+
+## RIGHT_ARM
+   Pivot: (-5, 22, 0)
+   Parent: body
+   Cube: size=(4, 12, 4), origin=(-8, 12, -2), uv=(40, 16)
+         top: x= 44, y= 16, w= 4, h= 4  → pixels (44,16) to (48,20)
+      bottom: x= 48, y= 16, w= 4, h= 4  → pixels (48,16) to (52,20)
+        left: x= 40, y= 20, w= 4, h=12  → pixels (40,20) to (44,32)
+       front: x= 44, y= 20, w= 4, h=12  → pixels (44,20) to (48,32)
+       right: x= 48, y= 20, w= 4, h=12  → pixels (48,20) to (52,32)
+        back: x= 52, y= 20, w= 4, h=12  → pixels (52,20) to (56,32)
+
+## LEFT_ARM
+   Pivot: (5, 22, 0)
+   Parent: body
+   Cube: size=(4, 12, 4), origin=(4, 12, -2), uv=(40, 16)
+         top: x= 44, y= 16, w= 4, h= 4  → pixels (44,16) to (48,20)
+      bottom: x= 48, y= 16, w= 4, h= 4  → pixels (48,16) to (52,20)
+        left: x= 40, y= 20, w= 4, h=12  → pixels (40,20) to (44,32)
+       front: x= 44, y= 20, w= 4, h=12  → pixels (44,20) to (48,32)
+       right: x= 48, y= 20, w= 4, h=12  → pixels (48,20) to (52,32)
+        back: x= 52, y= 20, w= 4, h=12  → pixels (52,20) to (56,32)
+
+## RIGHT_LEG
+   Pivot: (-2, 12, 0)
+   Parent: root
+   Cube: size=(4, 12, 4), origin=(-4, 0, -2), uv=(0, 16)
+         top: x=  4, y= 16, w= 4, h= 4  → pixels (4,16) to (8,20)
+      bottom: x=  8, y= 16, w= 4, h= 4  → pixels (8,16) to (12,20)
+        left: x=  0, y= 20, w= 4, h=12  → pixels (0,20) to (4,32)
+       front: x=  4, y= 20, w= 4, h=12  → pixels (4,20) to (8,32)
+       right: x=  8, y= 20, w= 4, h=12  → pixels (8,20) to (12,32)
+        back: x= 12, y= 20, w= 4, h=12  → pixels (12,20) to (16,32)
+
+## LEFT_LEG
+   Pivot: (2, 12, 0)
+   Parent: root
+   Cube: size=(4, 12, 4), origin=(0, 0, -2), uv=(0, 16)
+         top: x=  4, y= 16, w= 4, h= 4  → pixels (4,16) to (8,20)
+      bottom: x=  8, y= 16, w= 4, h= 4  → pixels (8,16) to (12,20)
+        left: x=  0, y= 20, w= 4, h=12  → pixels (0,20) to (4,32)
+       front: x=  4, y= 20, w= 4, h=12  → pixels (4,20) to (8,32)
+       right: x=  8, y= 20, w= 4, h=12  → pixels (8,20) to (12,32)
+        back: x= 12, y= 20, w= 4, h=12  → pixels (12,20) to (16,32)

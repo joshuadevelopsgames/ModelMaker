@@ -1,0 +1,19 @@
+{
+  "name": "Phantom",
+  "identifier": "geometry.phantom",
+  "category": "flying",
+  "description": "Ghostly flying mob with large wings, glowing green eyes, and tail",
+  "tags": ["hostile", "flying", "undead", "night", "insomnia"],
+  "texture_size": [64, 64],
+  "bone_count": 8,
+  "archetype": "flying_winged",
+  "ai_keywords": ["phantom", "flying", "wings", "ghost", "glowing eyes", "nocturnal", "membrane"],
+  "default_animations": ["walk", "idle", "attack"],
+  "height_blocks": 0.5,
+  "width_blocks": 0.9,
+  "files": {
+    "geometry": "geometry.geo.json",
+    "texture": "texture.png",
+    "animations": "animations.json"
+  }
+}

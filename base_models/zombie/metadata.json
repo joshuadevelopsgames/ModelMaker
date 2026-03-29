@@ -1,0 +1,19 @@
+{
+  "name": "Zombie",
+  "identifier": "geometry.zombie",
+  "category": "humanoid",
+  "description": "Standard undead humanoid mob with green skin, teal shirt, and extended arms",
+  "tags": ["undead", "hostile", "humanoid", "night", "common"],
+  "texture_size": [64, 64],
+  "bone_count": 7,
+  "archetype": "humanoid_biped",
+  "ai_keywords": ["zombie", "undead", "green", "shambling", "humanoid", "arms forward", "hostile mob"],
+  "default_animations": ["walk", "idle", "attack"],
+  "height_blocks": 1.95,
+  "width_blocks": 0.6,
+  "files": {
+    "geometry": "geometry.geo.json",
+    "texture": "texture.png",
+    "animations": "animations.json"
+  }
+}

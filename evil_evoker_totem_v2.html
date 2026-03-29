@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Evil Evoker — 3D Preview</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#e8e4f0; overflow:hidden; }
+    canvas { display:block; }
+    #label {
+      position:fixed; top:16px; left:50%; transform:translateX(-50%);
+      color:#4a3070; font:bold 15px 'Courier New',monospace;
+      letter-spacing:3px; text-shadow:0 0 8px rgba(100,60,180,0.3);
+      pointer-events:none;
+    }
+    #sub {
+      position:fixed; top:38px; left:50%; transform:translateX(-50%);
+      color:#6a5090; font:10px monospace; letter-spacing:2px;
+      pointer-events:none;
+    }
+    #hint {
+      position:fixed; bottom:14px; left:50%; transform:translateX(-50%);
+      color:#8878a0; font:11px monospace; letter-spacing:1px;
+      pointer-events:none;
+    }
+    .ctrl-btn {
+      position:fixed; right:16px;
+      background:#e8e4f0; border:1px solid #9080b0; color:#4a3070;
+      font:11px monospace; padding:5px 12px; cursor:pointer; border-radius:3px;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .ctrl-btn:hover { background:#d0c8e0; }
+    #spin-btn { top:14px; }
+    #theme-btn { top:44px; }
+    body:not(.light) .ctrl-btn {
+      background:#12091e; border-color:#5030a0; color:#c090ff;
+    }
+    body:not(.light) .ctrl-btn:hover { background:#2a1050; }
+  </style>
+  <!-- Three.js r128 global build (no ES module needed) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- OrbitControls for r128 -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body class="light">
+  <div id="label">EVIL EVOKER</div>
+  <div id="sub">illager archetype · 64×64 · evil mage palette</div>
+  <div id="hint">drag to orbit &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; right-drag to pan</div>
+  <button id="spin-btn" class="ctrl-btn">▶ spin</button>
+  <button id="theme-btn" class="ctrl-btn">☾ dark mode</button>
+
+  <script>
+    // ── Renderer ────────────────────────────────────────────────
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    renderer.setPixelRatio(devicePixelRatio);
+    renderer.setSize(innerWidth, innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe8e4f0);
+
+    // ── Lighting (swappable between dark/light) ─────────────────
+    const ambient = new THREE.AmbientLight(0xffffff, 0.90);
+    scene.add(ambient);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    keyLight.position.set(3, 6, 5);
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xd0d0ff, 0.55);
+    fillLight.position.set(-4, 2, -4);
+    scene.add(fillLight);
+    const rimLight = new THREE.DirectionalLight(0xffffff, 0.40);
+    rimLight.position.set(0, 10, -8);
+    scene.add(rimLight);
+
+    const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 1000);
+    camera.position.set(0, 20, 65);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 16, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.maxDistance = 120;
+    controls.minDistance = 15;
+    controls.update();
+
+    // ── Texture ─────────────────────────────────────────────────
+    const TEX_W = 64, TEX_H = 64;
+    const TEX_B64 = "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";
+    const img = new Image();
+    img.src = 'data:image/png;base64,' + TEX_B64;
+    const texture = new THREE.Texture(img);
+    texture.magFilter = THREE.NearestFilter;
+    texture.minFilter = THREE.NearestFilter;
+    img.onload = () => { texture.needsUpdate = true; };
+    const mat = new THREE.MeshLambertMaterial({ map: texture, transparent: true, alphaTest: 0.1 });
+
+    // ── UV helper ────────────────────────────────────────────────
+    // BoxGeometry face order: +X, -X, +Y, -Y, +Z, -Z
+    // 4 verts per face ordered TL, TR, BL, BR
+    function setFaceUV(geo, fi, px, py, pw, ph) {
+      const uv = geo.attributes.uv;
+      const b = fi * 4;
+      const x0 = px / TEX_W,       x1 = (px + pw) / TEX_W;
+      const y1 = 1 - py / TEX_H,   y0 = 1 - (py + ph) / TEX_H;
+      uv.setXY(b,   x0, y1);
+      uv.setXY(b+1, x1, y1);
+      uv.setXY(b+2, x0, y0);
+      uv.setXY(b+3, x1, y0);
+      uv.needsUpdate = true;
+    }
+
+    // Build a Minecraft box-UV cube mesh.
+    // origin/size/uv from Bedrock geo.json. Z is flipped so front faces viewer.
+    function buildCube(origin, size, uv, inflate, mirror) {
+      inflate = inflate || 0;
+      mirror  = mirror  || false;
+      const [ox, oy, oz] = origin;
+      const [W, H, D]    = size;
+      const [u, v]       = uv;
+
+      const iW = W + 2*inflate, iH = H + 2*inflate, iD = D + 2*inflate;
+      const geo = new THREE.BoxGeometry(iW, iH, iD);
+
+      // Minecraft box-UV face regions (using original W/H/D):
+      //  +X right : (u+D+W,   v+D),  D×H
+      //  -X left  : (u,       v+D),  D×H
+      //  +Y top   : (u+D,     v),    W×D
+      //  -Y bottom: (u+D+W,   v),    W×D
+      //  +Z front : (u+D,     v+D),  W×H   ← after Z-flip, Three.js +Z = MC front
+      //  -Z back  : (u+D+W+D, v+D),  W×H
+      if (mirror) {
+        setFaceUV(geo, 0, u,         v+D, D, H);         // +X ← swapped to MC left
+        setFaceUV(geo, 1, u+D+W,     v+D, D, H);         // -X ← swapped to MC right
+        // Flip front/back horizontally for mirrored limbs
+        const uvA = geo.attributes.uv;
+        function setFlippedUV(fi, px, py, pw, ph) {
+          const b=fi*4;
+          const x0=px/TEX_W, x1=(px+pw)/TEX_W;
+          const y1=1-py/TEX_H, y0=1-(py+ph)/TEX_H;
+          uvA.setXY(b,   x1,y1); uvA.setXY(b+1,x0,y1);
+          uvA.setXY(b+2, x1,y0); uvA.setXY(b+3,x0,y0);
+          uvA.needsUpdate=true;
+        }
+        setFlippedUV(4, u+D,       v+D, W, H);
+        setFlippedUV(5, u+D+W+D,   v+D, W, H);
+      } else {
+        setFaceUV(geo, 0, u+D+W,     v+D, D, H);  // +X right
+        setFaceUV(geo, 1, u,         v+D, D, H);  // -X left
+        setFaceUV(geo, 4, u+D,       v+D, W, H);  // +Z front
+        setFaceUV(geo, 5, u+D+W+D,   v+D, W, H);  // -Z back
+      }
+      setFaceUV(geo, 2, u+D,   v,   W, D);  // +Y top
+      setFaceUV(geo, 3, u+D+W, v,   W, D);  // -Y bottom
+
+      const mesh = new THREE.Mesh(geo, mat);
+      // Position: center of cube; flip Z so front faces viewer
+      mesh.position.set(ox + W/2, oy + H/2, -(oz + D/2));
+      return mesh;
+    }
+
+    // ── Evil Evoker model ────────────────────────────────────────
+    // Data from output/evil_evoker/assets/kingdom20/geo/evil_evoker.geo.json
+    const model = new THREE.Group();
+
+    // Body torso
+    model.add(buildCube([-4, 12, -3], [8, 12, 6], [16, 20]));
+    // Robe overlay (inflate 0.5 → slightly larger, same center)
+    model.add(buildCube([-4,  6, -3], [8, 18, 6], [ 0, 38], 0.5));
+
+    // Head (illager: 8×10×8, slightly taller than standard)
+    model.add(buildCube([-4, 24, -4], [8, 10, 8], [0, 0]));
+    // Nose
+    model.add(buildCube([-1, 23, -6], [2,  4, 2], [24, 0]));
+
+    // Arms (separate — hidden in crossed-arm pose, shown during combat/casting)
+    // const rightArm = buildCube([-8, 12, -2], [4, 12, 4], [40, 46]);
+    // const leftArm  = buildCube([ 4, 12, -2], [4, 12, 4], [40, 46]);
+    // model.add(rightArm); model.add(leftArm);
+
+    // Crossed arms — vanilla evoker spec: 3 cubes, pivot [0,22,0]
+    // Bone rotates -42.97° on X to fold arms in front of chest
+    const armsPivotY = 22, armsPivotZ = 0;  // pivot [0, 22, 0] → Three.js (0, 22, 0)
+    const armsGroup = new THREE.Group();
+    const rSleeve = buildCube([-8, 16, -2], [4, 8, 4], [44, 22]);
+    const lSleeve = buildCube([ 4, 16, -2], [4, 8, 4], [44, 22]);
+    const crossPc = buildCube([-4, 16, -2], [8, 4, 4], [40, 38]);
+    [rSleeve, lSleeve, crossPc].forEach(m => {
+      m.position.y -= armsPivotY;
+      m.position.z -= armsPivotZ;
+      armsGroup.add(m);
+    });
+    armsGroup.position.set(0, armsPivotY, armsPivotZ);
+    armsGroup.rotation.x = -42.97 * Math.PI / 180;
+    model.add(armsGroup);
+
+    // ── Totem backpack (3D totem of undying worn on back) ─────
+    // Bone rotated 180° on Y so the face/eyes point outward (away from body)
+    // Pivot [0, 20, 4] → Three.js (0, 20, -4)
+    const totemPivotY = 20, totemPivotZ = -4;
+    const totemGroup = new THREE.Group();
+    const totemBody = buildCube([-2, 15, 3], [4, 5, 2], [32, 0]);
+    const totemHead = buildCube([-2, 20, 3], [4, 3, 2], [32, 7]);
+    const totemLWing = buildCube([-3, 16, 3.5], [1, 3, 1], [44, 0]);
+    const totemRWing = buildCube([ 2, 16, 3.5], [1, 3, 1], [44, 0]);
+    [totemBody, totemHead, totemLWing, totemRWing].forEach(m => {
+      m.position.y -= totemPivotY;
+      m.position.z -= totemPivotZ;
+      totemGroup.add(m);
+    });
+    totemGroup.position.set(0, totemPivotY, totemPivotZ);
+    totemGroup.rotation.y = Math.PI; // 180° Y rotation
+    model.add(totemGroup);
+
+    // Legs
+    model.add(buildCube([-4, 0, -2], [4, 12, 4], [0, 22]));   // right
+    model.add(buildCube([ 0, 0, -2], [4, 12, 4], [0, 22]));   // left
+
+    scene.add(model);
+
+    // Subtle grid floor
+    let grid = new THREE.GridHelper(80, 20, 0xb0a8c0, 0xd5d0e0);
+    grid.position.y = -0.5;
+    scene.add(grid);
+
+    // ── Spin toggle ──────────────────────────────────────────────
+    let spinning = false;
+    document.getElementById('spin-btn').addEventListener('click', e => {
+      spinning = !spinning;
+      e.target.textContent = spinning ? '⏸ pause spin' : '▶ spin';
+    });
+
+    // ── Theme toggle ─────────────────────────────────────────────
+    let darkMode = false;
+    document.getElementById('theme-btn').addEventListener('click', e => {
+      darkMode = !darkMode;
+      e.target.textContent = darkMode ? '☀ light mode' : '☾ dark mode';
+      document.body.classList.toggle('light', !darkMode);
+
+      if (darkMode) {
+        // Dark theme
+        scene.background = new THREE.Color(0x0a0812);
+        ambient.color.set(0x9070c0); ambient.intensity = 0.65;
+        keyLight.intensity = 0.85;
+        fillLight.color.set(0x5020cc); fillLight.intensity = 0.45;
+        rimLight.color.set(0x9050ff); rimLight.intensity = 0.35;
+        // Swap grid
+        scene.remove(grid);
+        grid = new THREE.GridHelper(80, 20, 0x2a1050, 0x160828);
+        grid.position.y = -0.5;
+        scene.add(grid);
+        // UI colors
+        document.getElementById('label').style.color = '#c090ff';
+        document.getElementById('label').style.textShadow = '0 0 14px #8040cc, 0 0 30px #4020aa';
+        document.getElementById('sub').style.color = '#6040a0';
+        document.getElementById('hint').style.color = '#3a2558';
+      } else {
+        // Light theme — bright neutral background, strong white lighting
+        scene.background = new THREE.Color(0xe8e4f0);
+        ambient.color.set(0xffffff); ambient.intensity = 0.90;
+        keyLight.intensity = 1.0;
+        fillLight.color.set(0xd0d0ff); fillLight.intensity = 0.55;
+        rimLight.color.set(0xffffff); rimLight.intensity = 0.40;
+        // Swap grid
+        scene.remove(grid);
+        grid = new THREE.GridHelper(80, 20, 0xb0a8c0, 0xd5d0e0);
+        grid.position.y = -0.5;
+        scene.add(grid);
+        // UI colors
+        document.getElementById('label').style.color = '#4a3070';
+        document.getElementById('label').style.textShadow = '0 0 8px rgba(100,60,180,0.3)';
+        document.getElementById('sub').style.color = '#6a5090';
+        document.getElementById('hint').style.color = '#8878a0';
+      }
+    });
+
+    // ── Resize handler ───────────────────────────────────────────
+    window.addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    // ── Render loop ──────────────────────────────────────────────
+    let t = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      t += 0.016;
+      if (spinning) model.rotation.y += 0.012;
+      model.position.y = Math.sin(t * 0.9) * 0.4;  // gentle float
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

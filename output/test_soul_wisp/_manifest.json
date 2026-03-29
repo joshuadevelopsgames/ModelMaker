@@ -1,0 +1,18 @@
+{
+  "mod_id": "kingdom20",
+  "package": "kingdom.smp",
+  "custom_particles": [
+    "soul_wisp"
+  ],
+  "spell_effects": [],
+  "files": {
+    "ModParticles.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/_java/init/ModParticles.java",
+    "ClientParticleEvents.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/_java/client/ClientParticleEvents.java",
+    "SoulWispParticle.java": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/_java/particle/SoulWispParticle.java",
+    "soul_wisp.json": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/assets/kingdom20/particles/soul_wisp.json",
+    "soul_wisp_0.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/assets/kingdom20/textures/particle/soul_wisp_0.png",
+    "soul_wisp_1.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/assets/kingdom20/textures/particle/soul_wisp_1.png",
+    "soul_wisp_2.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/assets/kingdom20/textures/particle/soul_wisp_2.png",
+    "soul_wisp_3.png": "/sessions/funny-confident-einstein/mnt/Model-Maker Minecraft/output/test_soul_wisp/assets/kingdom20/textures/particle/soul_wisp_3.png"
+  }
+}

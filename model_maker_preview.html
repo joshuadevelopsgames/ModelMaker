@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Maker - Minecraft Entity Designer</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React & ReactDOM 18 -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+    <!-- Babel Standalone (for JSX transform) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Three.js r128 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Inline icon SVG components */
+        .icon-svg {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            vertical-align: -0.125em;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Destructure React hooks
+        const { useState, useRef, useEffect, useCallback } = React;
+        const { createRoot } = ReactDOM;
+
+        // Simple icon components that render SVG
+        const Home = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-3m0 0l7-4 7 4M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9m-9 13l4-8m4 8V7" />
+            </svg>
+        );
+
+        const Sparkles = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+        );
+
+        const Wrench = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const Grid3X3 = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            </svg>
+        );
+
+        const ChevronRight = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const ChevronDown = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+        );
+
+        const Search = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        );
+
+        const Box = ({ className = "w-4 h-4", style = {} }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" style={style}>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.25 6.375c0 2.278-4.22 4.125-9.25 4.125S2 8.653 2 6.375m18.25 0A2.447 2.447 0 0020.5 3.75c0-.98-.904-1.813-2.25-1.813-1.346 0-2.25.832-2.25 1.813m18.25 2.625v10.5A2.447 2.447 0 0020.25 21H3.75A2.447 2.447 0 012 18.375V6.375m20.25 0h-18.5" />
+            </svg>
+        );
+
+        const Move = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V8zM14 8a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1V8zM4 18a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1v-2z" />
+            </svg>
+        );
+
+        const RotateCw = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+        );
+
+        const Maximize = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6m0 0v4m0-4l5 5m8 0h4m0 0v-4m0 4l-5-5M4 18h4m0 0v-4m0 4l5-5m8 0h4m0 0v4m0-4l-5 5" />
+            </svg>
+        );
+
+        const Paintbrush = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.5a2 2 0 00-1 3.75A4 4 0 007 21z" />
+            </svg>
+        );
+
+        const Eraser = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M17.712 17.712a9.001 9.001 0 01-12.728-12.728m0 12.728a9.001 9.001 0 0012.728-12.728" />
+            </svg>
+        );
+
+        const Undo = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+        );
+
+        const Redo = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+        );
+
+        const Download = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+        );
+
+        const Settings = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        );
+
+        const MousePointer = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+        );
+
+        const Eye = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+        );
+
+        const EyeOff = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-4.803m5.596-3.856a3.375 3.375 0 11-4.753 4.753m4.753-4.753L9.172 9.172m5.656 5.656l.94.94A3 3 0 0015 12a3 3 0 00-4.243-4.243l.94.94" />
+            </svg>
+        );
+
+        // Color palette constants
+        const colors = {
+            bgBase: "#09090b",
+            bgSurface: "#111113",
+            bgElevated: "#18181b",
+            bgInput: "#1c1c20",
+            bgHover: "#27272a",
+            border: "#27272a",
+            borderSubtle: "#1e1e22",
+            borderHover: "#3f3f46",
+            textPrimary: "#fafafa",
+            textSecondary: "#a1a1aa",
+            textMuted: "#71717a",
+            accent: "#5eead4",
+            accentDim: "#0d9488",
+            editorBg: "#0c1117",
+            gridMajor: "#1a2233",
+            gridMinor: "#131a24",
+        };
+
+        // Pixel art silhouette components
+        const EvokerSilhouette = ({ color }) => (
+            <svg viewBox="0 0 8 12" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+                <rect x="3" y="0" width="2" height="2" fill={color} opacity="0.8" />
+                <rect x="2" y="2" width="4" height="2" fill={color} opacity="0.6" />
+                <rect x="1" y="3" width="1" height="2" fill={color} opacity="0.5" />
+                <rect x="6" y="3" width="1" height="2" fill={color} opacity="0.5" />
+                <rect x="2" y="5" width="4" height="4" fill={color} opacity="0.4" />
+                <rect x="2" y="9" width="2" height="3" fill={color} opacity="0.3" />
+                <rect x="4" y="9" width="2" height="3" fill={color} opacity="0.3" />
+            </svg>
+        );
+
+        const ZombieSilhouette = ({ color }) => (
+            <svg viewBox="0 0 8 12" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+                <rect x="3" y="0" width="2" height="2" fill={color} opacity="0.8" />
+                <rect x="2" y="2" width="4" height="3" fill={color} opacity="0.7" />
+                <rect x="1" y="4" width="2" height="3" fill={color} opacity="0.5" />
+                <rect x="5" y="4" width="2" height="3" fill={color} opacity="0.5" />
+                <rect x="2" y="7" width="4" height="2" fill={color} opacity="0.6" />
+                <rect x="2" y="9" width="2" height="3" fill={color} opacity="0.4" />
+                <rect x="4" y="9" width="2" height="3" fill={color} opacity="0.4" />
+            </svg>
+        );
+
+        const SentinelSilhouette = ({ color }) => (
+            <svg viewBox="0 0 8 14" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+                <rect x="3" y="0" width="2" height="2" fill={color} opacity="0.8" />
+                <rect x="2" y="2" width="4" height="3" fill={color} opacity="0.7" />
+                <rect x="1" y="5" width="2" height="4" fill={color} opacity="0.6" />
+                <rect x="5" y="5" width="2" height="4" fill={color} opacity="0.6" />
+                <rect x="2" y="9" width="4" height="2" fill={color} opacity="0.7" />
+                <rect x="2" y="11" width="2" height="3" fill={color} opacity="0.5" />
+                <rect x="4" y="11" width="2" height="3" fill={color} opacity="0.5" />
+            </svg>
+        );
+
+        const PhantomSilhouette = ({ color }) => (
+            <svg viewBox="0 0 10 8" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+                <rect x="4" y="0" width="2" height="2" fill={color} opacity="0.8" />
+                <rect x="1" y="2" width="8" height="3" fill={color} opacity="0.6" />
+                <rect x="0" y="3" width="2" height="2" fill={color} opacity="0.4" />
+                <rect x="8" y="3" width="2" height="2" fill={color} opacity="0.4" />
+                <rect x="2" y="5" width="6" height="3" fill={color} opacity="0.5" />
+            </svg>
+        );
+
+        // Home View Component - Product Showcase
+        function HomeView({ setCurrentView }) {
+            const dotGridStyle = {
+                backgroundImage: "radial-gradient(circle, #1a1a1e 1px, transparent 1px)",
+                backgroundSize: "32px 32px",
+            };
+
+            const heroGlowStyle = {
+                background: "radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.08) 0%, transparent 60%)",
+            };
+
+            return (
+                <div style={{ backgroundColor: colors.bgBase }}>
+                    <div
+                        style={{
+                            ...dotGridStyle,
+                            ...heroGlowStyle,
+                            backgroundColor: colors.bgBase,
+                        }}
+                        className="relative h-80 flex flex-col items-center justify-center px-8 overflow-hidden"
+                    >
+                        <h1
+                            style={{ color: colors.textPrimary }}
+                            className="text-5xl font-light tracking-tight text-center mb-4"
+                        >
+                            Model Maker
+                        </h1>
+                        <p
+                            style={{ color: colors.textSecondary }}
+                            className="text-lg text-center mb-8 max-w-2xl"
+                        >
+                            Design Minecraft entities with AI or by hand
+                        </p>
+                        <div className="flex gap-4 items-center">
+                            <button
+                                onClick={() => setCurrentView("ai")}
+                                style={{ backgroundColor: colors.textPrimary, color: colors.bgBase }}
+                                className="px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-white transition-colors flex items-center gap-2"
+                            >
+                                <Sparkles className="w-4 h-4" />
+                                Start Creating
+                            </button>
+                            <button
+                                onClick={() => setCurrentView("editor")}
+                                style={{ borderColor: colors.borderHover, color: colors.textSecondary }}
+                                className="px-6 py-2.5 border rounded-lg text-sm font-medium hover:text-white transition-colors"
+                            >
+                                Open Editor
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="px-12 py-12">
+                        <div className="grid grid-cols-3 gap-6 mb-12">
+                            <div
+                                style={{
+                                    backgroundColor: colors.bgElevated,
+                                    borderColor: colors.border,
+                                }}
+                                className="col-span-2 border rounded-lg p-8"
+                            >
+                                <div className="flex items-center gap-4 mb-4">
+                                    <Sparkles style={{ color: colors.accent }} className="w-6 h-6" />
+                                    <h3 style={{ color: colors.textPrimary }} className="text-xl font-semibold">
+                                        AI Generation
+                                    </h3>
+                                </div>
+                                <p style={{ color: colors.textSecondary }} className="text-sm leading-relaxed mb-6">
+                                    Describe a Minecraft mob and our AI creates detailed 3D models. Perfect for custom
+                                    entities and creative projects. From concept to rigged model in seconds.
+                                </p>
+                                <button
+                                    onClick={() => setCurrentView("ai")}
+                                    style={{
+                                        backgroundColor: colors.accent,
+                                        color: colors.bgBase,
+                                    }}
+                                    className="px-4 py-2 rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                                >
+                                    Try AI Creation
+                                </button>
+                            </div>
+
+                            <div
+                                style={{
+                                    backgroundColor: colors.bgElevated,
+                                    borderColor: colors.border,
+                                }}
+                                className="border rounded-lg p-6 flex flex-col items-center justify-center"
+                            >
+                                <div className="w-16 h-16 mb-4">
+                                    <EvokerSilhouette color={colors.accent} />
+                                </div>
+                                <span style={{ color: colors.textMuted }} className="text-xs text-center">
+                                    Illager
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-6">
+                            {[
+                                { name: "Zombie", Component: ZombieSilhouette },
+                                { name: "Sentinel", Component: SentinelSilhouette },
+                                { name: "Phantom", Component: PhantomSilhouette },
+                            ].map((mob) => (
+                                <div
+                                    key={mob.name}
+                                    style={{
+                                        backgroundColor: colors.bgElevated,
+                                        borderColor: colors.border,
+                                    }}
+                                    className="border rounded-lg p-6 flex flex-col items-center justify-center"
+                                >
+                                    <div className="w-12 h-12 mb-3">
+                                        <mob.Component color={colors.textSecondary} />
+                                    </div>
+                                    <span style={{ color: colors.textMuted }} className="text-xs">
+                                        {mob.name}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // AI Create View Component
+        function AICreateView({
+            mobPrompt,
+            setMobPrompt,
+            baseType,
+            setBaseType,
+            styleType,
+            setStyleType,
+            onGenerate,
+            isGenerating,
+            progress,
+        }) {
+            return (
+                <div style={{ backgroundColor: colors.bgBase }} className="min-h-screen px-12 py-8">
+                    <div className="max-w-3xl">
+                        <h2 style={{ color: colors.textPrimary }} className="text-3xl font-light mb-8">
+                            Create with AI
+                        </h2>
+
+                        <div
+                            style={{
+                                backgroundColor: colors.bgElevated,
+                                borderColor: colors.border,
+                            }}
+                            className="border rounded-lg p-8 mb-6"
+                        >
+                            <label style={{ color: colors.textPrimary }} className="block text-sm font-medium mb-3">
+                                Describe your mob
+                            </label>
+                            <textarea
+                                value={mobPrompt}
+                                onChange={(e) => setMobPrompt(e.target.value)}
+                                style={{
+                                    backgroundColor: colors.bgInput,
+                                    borderColor: colors.border,
+                                    color: colors.textPrimary,
+                                }}
+                                className="w-full border rounded-md p-3 text-sm focus:outline-none focus:border-opacity-100"
+                                placeholder="A mystical creature with glowing eyes and crystalline armor..."
+                                rows="5"
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-6 mb-8">
+                            <div
+                                style={{
+                                    backgroundColor: colors.bgElevated,
+                                    borderColor: colors.border,
+                                }}
+                                className="border rounded-lg p-6"
+                            >
+                                <label style={{ color: colors.textPrimary }} className="block text-sm font-medium mb-3">
+                                    Base Type
+                                </label>
+                                <select
+                                    value={baseType}
+                                    onChange={(e) => setBaseType(e.target.value)}
+                                    style={{
+                                        backgroundColor: colors.bgInput,
+                                        borderColor: colors.border,
+                                        color: colors.textPrimary,
+                                    }}
+                                    className="w-full border rounded-md p-2 text-sm"
+                                >
+                                    <option>Humanoid</option>
+                                    <option>Quadruped</option>
+                                    <option>Avian</option>
+                                    <option>Amorphous</option>
+                                </select>
+                            </div>
+
+                            <div
+                                style={{
+                                    backgroundColor: colors.bgElevated,
+                                    borderColor: colors.border,
+                                }}
+                                className="border rounded-lg p-6"
+                            >
+                                <label style={{ color: colors.textPrimary }} className="block text-sm font-medium mb-3">
+                                    Style
+                                </label>
+                                <select
+                                    value={styleType}
+                                    onChange={(e) => setStyleType(e.target.value)}
+                                    style={{
+                                        backgroundColor: colors.bgInput,
+                                        borderColor: colors.border,
+                                        color: colors.textPrimary,
+                                    }}
+                                    className="w-full border rounded-md p-2 text-sm"
+                                >
+                                    <option>Vanilla</option>
+                                    <option>Fantasy</option>
+                                    <option>Sci-Fi</option>
+                                    <option>Horror</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={onGenerate}
+                            disabled={!mobPrompt.trim() || isGenerating}
+                            style={{
+                                backgroundColor: isGenerating ? colors.accentDim : colors.accent,
+                                color: colors.bgBase,
+                            }}
+                            className="w-full px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50"
+                        >
+                            {isGenerating ? "Generating..." : "Generate Model"}
+                        </button>
+
+                        {isGenerating && (
+                            <div className="mt-6">
+                                <div
+                                    style={{ backgroundColor: colors.bgElevated, borderColor: colors.border }}
+                                    className="border rounded-lg p-6"
+                                >
+                                    <div
+                                        style={{
+                                            width: `${progress}%`,
+                                            backgroundColor: colors.accent,
+                                        }}
+                                        className="h-2 rounded-full transition-all duration-300"
+                                    />
+                                    <p style={{ color: colors.textSecondary }} className="text-sm mt-4">
+                                        {Math.round(progress)}% complete
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Editor View Component
+        function EditorView({ selectedBone, setSelectedBone, expandedBones, setExpandedBones, visibleBones, setVisibleBones }) {
+            return (
+                <div style={{ backgroundColor: colors.bgBase }} className="min-h-screen flex">
+                    <div
+                        style={{ backgroundColor: colors.bgSurface, borderColor: colors.border }}
+                        className="w-80 border-r flex flex-col"
+                    >
+                        <div className="p-6 border-b" style={{ borderColor: colors.border }}>
+                            <h3 style={{ color: colors.textPrimary }} className="font-semibold text-sm mb-3">
+                                Bone Structure
+                            </h3>
+
+                            <div
+                                style={{
+                                    backgroundColor: colors.bgInput,
+                                    borderColor: colors.border,
+                                }}
+                                className="border rounded-md p-2 flex items-center gap-2"
+                            >
+                                <Search className="w-4 h-4" style={{ color: colors.textMuted }} />
+                                <input
+                                    type="text"
+                                    placeholder="Search bones..."
+                                    style={{
+                                        backgroundColor: colors.bgInput,
+                                        color: colors.textPrimary,
+                                    }}
+                                    className="flex-1 bg-transparent focus:outline-none text-sm"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="flex-1 overflow-auto p-4">
+                            {["Head", "Torso", "Arms", "Legs"].map((group) => (
+                                <div key={group} className="mb-2">
+                                    <button
+                                        onClick={() =>
+                                            setExpandedBones({
+                                                ...expandedBones,
+                                                [group.toLowerCase()]: !expandedBones[group.toLowerCase()],
+                                            })
+                                        }
+                                        style={{ color: colors.textSecondary }}
+                                        className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-zinc-700/30 rounded transition-colors"
+                                    >
+                                        {expandedBones[group.toLowerCase()] ? (
+                                            <ChevronDown className="w-4 h-4" />
+                                        ) : (
+                                            <ChevronRight className="w-4 h-4" />
+                                        )}
+                                        {group}
+                                    </button>
+
+                                    {expandedBones[group.toLowerCase()] && (
+                                        <div className="ml-4">
+                                            {["bone1", "bone2", "bone3"].map((bone) => (
+                                                <button
+                                                    key={bone}
+                                                    onClick={() => setSelectedBone(bone)}
+                                                    style={{
+                                                        backgroundColor: selectedBone === bone ? colors.bgHover : "transparent",
+                                                        color:
+                                                            selectedBone === bone ? colors.textPrimary : colors.textSecondary,
+                                                    }}
+                                                    className="w-full text-left px-3 py-2 text-sm rounded transition-colors flex items-center gap-2"
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={visibleBones[bone] !== false}
+                                                        onChange={() =>
+                                                            setVisibleBones({
+                                                                ...visibleBones,
+                                                                [bone]: !visibleBones[bone],
+                                                            })
+                                                        }
+                                                        className="rounded"
+                                                    />
+                                                    {bone}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex-1 flex flex-col">
+                        <div
+                            style={{ backgroundColor: colors.bgSurface, borderColor: colors.border }}
+                            className="border-b p-4 flex gap-2"
+                        >
+                            {[
+                                { icon: MousePointer, label: "Select" },
+                                { icon: Move, label: "Move" },
+                                { icon: RotateCw, label: "Rotate" },
+                                { icon: Paintbrush, label: "Paint" },
+                                { icon: Eraser, label: "Erase" },
+                            ].map((tool) => (
+                                <button
+                                    key={tool.label}
+                                    style={{
+                                        backgroundColor: colors.bgInput,
+                                        borderColor: colors.border,
+                                        color: colors.textSecondary,
+                                    }}
+                                    className="p-2 border rounded hover:border-white transition-colors"
+                                    title={tool.label}
+                                >
+                                    <tool.icon className="w-5 h-5" />
+                                </button>
+                            ))}
+                        </div>
+
+                        <div
+                            style={{ backgroundColor: colors.editorBg }}
+                            className="flex-1 flex items-center justify-center"
+                        >
+                            <div style={{ color: colors.textMuted }} className="text-center">
+                                <Box className="w-16 h-16 mx-auto mb-4 opacity-40" />
+                                <p>3D viewport would render here with Three.js</p>
+                                <p className="text-sm mt-2">Selected: {selectedBone}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Gallery View Component
+        function GalleryView({ searchQuery, setSearchQuery, selectedFilter, setSelectedFilter }) {
+            const models = [
+                { id: 1, name: "Forest Golem", type: "Humanoid", style: "Fantasy" },
+                { id: 2, name: "Crystal Spider", type: "Arachnid", style: "Fantasy" },
+                { id: 3, name: "Molten Beast", type: "Quadruped", style: "Vanilla" },
+            ];
+
+            const filtered = models.filter((m) => {
+                const matchesSearch = m.name.toLowerCase().includes(searchQuery.toLowerCase());
+                const matchesFilter = selectedFilter === "All" || m.style === selectedFilter;
+                return matchesSearch && matchesFilter;
+            });
+
+            return (
+                <div style={{ backgroundColor: colors.bgBase }} className="min-h-screen p-12">
+                    <div className="max-w-7xl mx-auto">
+                        <h2 style={{ color: colors.textPrimary }} className="text-3xl font-light mb-8">
+                            Model Gallery
+                        </h2>
+
+                        <div className="mb-8 flex gap-4">
+                            <div
+                                style={{
+                                    backgroundColor: colors.bgElevated,
+                                    borderColor: colors.border,
+                                }}
+                                className="flex-1 border rounded-lg p-3 flex items-center gap-2"
+                            >
+                                <Search className="w-5 h-5" style={{ color: colors.textMuted }} />
+                                <input
+                                    type="text"
+                                    placeholder="Search models..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    style={{
+                                        backgroundColor: colors.bgElevated,
+                                        color: colors.textPrimary,
+                                    }}
+                                    className="flex-1 bg-transparent focus:outline-none"
+                                />
+                            </div>
+
+                            <select
+                                value={selectedFilter}
+                                onChange={(e) => setSelectedFilter(e.target.value)}
+                                style={{
+                                    backgroundColor: colors.bgElevated,
+                                    borderColor: colors.border,
+                                    color: colors.textPrimary,
+                                }}
+                                className="border rounded-lg px-4 py-2"
+                            >
+                                <option>All</option>
+                                <option>Vanilla</option>
+                                <option>Fantasy</option>
+                                <option>Sci-Fi</option>
+                            </select>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-6">
+                            {filtered.map((model) => (
+                                <div
+                                    key={model.id}
+                                    style={{
+                                        backgroundColor: colors.bgElevated,
+                                        borderColor: colors.border,
+                                    }}
+                                    className="border rounded-lg overflow-hidden hover:border-opacity-100 transition-all cursor-pointer"
+                                >
+                                    <div
+                                        style={{ backgroundColor: colors.bgInput }}
+                                        className="h-40 flex items-center justify-center"
+                                    >
+                                        <Box
+                                            className="w-12 h-12"
+                                            style={{ color: colors.accent, opacity: 0.6 }}
+                                        />
+                                    </div>
+                                    <div className="p-4">
+                                        <h4 style={{ color: colors.textPrimary }} className="font-medium text-sm mb-1">
+                                            {model.name}
+                                        </h4>
+                                        <p style={{ color: colors.textMuted }} className="text-xs">
+                                            {model.type} • {model.style}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {filtered.length === 0 && (
+                            <div style={{ color: colors.textMuted }} className="text-center py-16">
+                                <p>No models found matching your search.</p>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function ModelMakerApp() {
+            const [currentView, setCurrentView] = useState("home");
+            const [selectedBone, setSelectedBone] = useState("head");
+            const [generationProgress, setGenerationProgress] = useState(0);
+            const [isGenerating, setIsGenerating] = useState(false);
+            const [mobPrompt, setMobPrompt] = useState("");
+            const [baseType, setBaseType] = useState("Humanoid");
+            const [styleType, setStyleType] = useState("Vanilla");
+            const [searchQuery, setSearchQuery] = useState("");
+            const [selectedFilter, setSelectedFilter] = useState("All");
+            const [expandedBones, setExpandedBones] = useState({ body: true });
+            const [visibleBones, setVisibleBones] = useState({
+                head: true,
+                chest: true,
+                abdomen: true,
+                pelvis: true,
+                left_arm: true,
+                right_arm: true,
+                left_leg: true,
+                right_leg: true,
+            });
+
+            const handleGenerate = useCallback(() => {
+                if (!mobPrompt.trim()) return;
+                setIsGenerating(true);
+                setGenerationProgress(0);
+
+                const steps = [
+                    "Researching reference...",
+                    "Building geometry...",
+                    "Painting texture...",
+                    "Rigging bones...",
+                ];
+                let stepIndex = 0;
+
+                const interval = setInterval(() => {
+                    stepIndex++;
+                    const progress = Math.min((stepIndex / (steps.length + 2)) * 100, 99);
+                    setGenerationProgress(progress);
+
+                    if (stepIndex > steps.length) {
+                        clearInterval(interval);
+                        setGenerationProgress(100);
+                        setTimeout(() => {
+                            setIsGenerating(false);
+                            setCurrentView("editor");
+                        }, 500);
+                    }
+                }, 800);
+            }, [mobPrompt]);
+
+            return (
+                <div style={{ backgroundColor: colors.bgBase }} className="min-h-screen text-white font-sans">
+                    <nav
+                        style={{ backgroundColor: colors.bgSurface, borderColor: colors.border }}
+                        className="fixed top-0 left-0 right-0 h-16 border-b backdrop-blur-sm z-50 flex items-center justify-between px-8"
+                    >
+                        <div className="flex items-center gap-3">
+                            <div
+                                style={{ backgroundColor: colors.bgInput }}
+                                className="w-8 h-8 rounded-md flex items-center justify-center"
+                            >
+                                <Box className="w-5 h-5" style={{ color: colors.accent }} />
+                            </div>
+                            <span className="text-sm font-semibold" style={{ color: colors.textPrimary }}>
+                                Model Maker
+                            </span>
+                        </div>
+
+                        <div
+                            style={{ backgroundColor: colors.bgElevated, borderColor: colors.border }}
+                            className="flex gap-1 border rounded-lg p-1"
+                        >
+                            {[
+                                { id: "home", icon: Home, label: "Home" },
+                                { id: "ai", icon: Sparkles, label: "AI Create" },
+                                { id: "editor", icon: Wrench, label: "Editor" },
+                                { id: "gallery", icon: Grid3X3, label: "Gallery" },
+                            ].map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setCurrentView(tab.id)}
+                                    style={{
+                                        backgroundColor:
+                                            currentView === tab.id ? colors.bgHover : "transparent",
+                                        color:
+                                            currentView === tab.id ? colors.textPrimary : colors.textSecondary,
+                                    }}
+                                    className="px-3 py-1.5 text-sm rounded-md transition-colors flex items-center gap-2"
+                                >
+                                    <tab.icon className="w-4 h-4" />
+                                    {tab.label}
+                                </button>
+                            ))}
+                        </div>
+
+                        <button
+                            style={{ color: colors.textSecondary }}
+                            className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-zinc-800/50 transition-colors"
+                        >
+                            <Settings className="w-5 h-5" />
+                        </button>
+                    </nav>
+
+                    <div className="pt-16 min-h-screen">
+                        {currentView === "home" && <HomeView setCurrentView={setCurrentView} />}
+                        {currentView === "ai" && (
+                            <AICreateView
+                                mobPrompt={mobPrompt}
+                                setMobPrompt={setMobPrompt}
+                                baseType={baseType}
+                                setBaseType={setBaseType}
+                                styleType={styleType}
+                                setStyleType={setStyleType}
+                                onGenerate={handleGenerate}
+                                isGenerating={isGenerating}
+                                progress={generationProgress}
+                            />
+                        )}
+                        {currentView === "editor" && (
+                            <EditorView
+                                selectedBone={selectedBone}
+                                setSelectedBone={setSelectedBone}
+                                expandedBones={expandedBones}
+                                setExpandedBones={setExpandedBones}
+                                visibleBones={visibleBones}
+                                setVisibleBones={setVisibleBones}
+                            />
+                        )}
+                        {currentView === "gallery" && (
+                            <GalleryView
+                                searchQuery={searchQuery}
+                                setSearchQuery={setSearchQuery}
+                                selectedFilter={selectedFilter}
+                                setSelectedFilter={setSelectedFilter}
+                            />
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app
+        const root = createRoot(document.getElementById("root"));
+        root.render(<ModelMakerApp />);
+    </script>
+</body>
+</html>

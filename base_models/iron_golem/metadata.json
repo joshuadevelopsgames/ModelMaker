@@ -1,0 +1,19 @@
+{
+  "name": "Iron Golem",
+  "identifier": "geometry.iron_golem",
+  "category": "humanoid",
+  "description": "Massive iron construct with long arms, nose, and vine decorations",
+  "tags": ["utility", "large", "iron", "village", "guardian"],
+  "texture_size": [128, 128],
+  "bone_count": 7,
+  "archetype": "humanoid_large",
+  "ai_keywords": ["iron golem", "golem", "iron", "large", "guardian", "construct", "village protector", "tall"],
+  "default_animations": ["walk", "idle", "attack"],
+  "height_blocks": 2.7,
+  "width_blocks": 1.4,
+  "files": {
+    "geometry": "geometry.geo.json",
+    "texture": "texture.png",
+    "animations": "animations.json"
+  }
+}

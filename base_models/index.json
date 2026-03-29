@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "total_models": 6,
+  "categories": {
+    "humanoid": ["zombie", "skeleton", "villager", "iron_golem"],
+    "quadruped": ["creeper"],
+    "flying": ["phantom"]
+  },
+  "archetypes": {
+    "humanoid_biped": {
+      "description": "Standard two-armed, two-legged mob",
+      "models": ["zombie", "skeleton"]
+    },
+    "humanoid_robed": {
+      "description": "Humanoid with crossed/hidden arms and robe",
+      "models": ["villager"]
+    },
+    "humanoid_large": {
+      "description": "Oversized humanoid construct",
+      "models": ["iron_golem"]
+    },
+    "quadruped_armless": {
+      "description": "Four-legged mob with no arms",
+      "models": ["creeper"]
+    },
+    "flying_winged": {
+      "description": "Wing-based flying mob",
+      "models": ["phantom"]
+    }
+  },
+  "models": [
+    {
+      "id": "zombie",
+      "name": "Zombie",
+      "category": "humanoid",
+      "path": "zombie/"
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "category": "humanoid",
+      "path": "skeleton/"
+    },
+    {
+      "id": "creeper",
+      "name": "Creeper",
+      "category": "quadruped",
+      "path": "creeper/"
+    },
+    {
+      "id": "villager",
+      "name": "Villager",
+      "category": "humanoid",
+      "path": "villager/"
+    },
+    {
+      "id": "iron_golem",
+      "name": "Iron Golem",
+      "category": "humanoid",
+      "path": "iron_golem/"
+    },
+    {
+      "id": "phantom",
+      "name": "Phantom",
+      "category": "flying",
+      "path": "phantom/"
+    }
+  ]
+}

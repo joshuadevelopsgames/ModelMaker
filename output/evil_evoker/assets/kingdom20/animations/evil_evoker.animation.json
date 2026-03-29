@@ -1,0 +1,408 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.kingdom20.evil_evoker.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              2.5,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "right_arm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              -2,
+              0,
+              -1
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              -2,
+              0,
+              1
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arms": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.kingdom20.evil_evoker.walk": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": [
+              25,
+              0,
+              0
+            ],
+            "0.5": [
+              -25,
+              0,
+              0
+            ],
+            "1.0": [
+              25,
+              0,
+              0
+            ]
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": [
+              -25,
+              0,
+              0
+            ],
+            "0.5": [
+              25,
+              0,
+              0
+            ],
+            "1.0": [
+              -25,
+              0,
+              0
+            ]
+          }
+        },
+        "right_leg": {
+          "rotation": {
+            "0.0": [
+              -30,
+              0,
+              0
+            ],
+            "0.5": [
+              30,
+              0,
+              0
+            ],
+            "1.0": [
+              -30,
+              0,
+              0
+            ]
+          }
+        },
+        "left_leg": {
+          "rotation": {
+            "0.0": [
+              30,
+              0,
+              0
+            ],
+            "0.5": [
+              -30,
+              0,
+              0
+            ],
+            "1.0": [
+              30,
+              0,
+              0
+            ]
+          }
+        },
+        "arms": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.kingdom20.evil_evoker.crossed_arms_idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              2.5,
+              0,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arms": {
+          "rotation": {
+            "0.0": [
+              -42,
+              0,
+              0
+            ],
+            "1.0": [
+              -40,
+              0,
+              0
+            ],
+            "2.0": [
+              -42,
+              0,
+              0
+            ]
+          }
+        },
+        "right_arm": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "left_arm": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.kingdom20.evil_evoker.crossed_arms_walk": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "arms": {
+          "rotation": {
+            "0.0": [
+              -42,
+              0,
+              0
+            ],
+            "0.5": [
+              -40,
+              0,
+              0
+            ],
+            "1.0": [
+              -42,
+              0,
+              0
+            ]
+          }
+        },
+        "right_arm": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "left_arm": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "right_leg": {
+          "rotation": {
+            "0.0": [
+              -30,
+              0,
+              0
+            ],
+            "0.5": [
+              30,
+              0,
+              0
+            ],
+            "1.0": [
+              -30,
+              0,
+              0
+            ]
+          }
+        },
+        "left_leg": {
+          "rotation": {
+            "0.0": [
+              30,
+              0,
+              0
+            ],
+            "0.5": [
+              -30,
+              0,
+              0
+            ],
+            "1.0": [
+              30,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.kingdom20.evil_evoker.uncross_arms": {
+      "loop": false,
+      "animation_length": 0.3,
+      "bones": {
+        "arms": {
+          "scale": {
+            "0.0": [
+              1,
+              1,
+              1
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "right_arm": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              1,
+              1,
+              1
+            ]
+          }
+        },
+        "left_arm": {
+          "scale": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              1,
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "animation.kingdom20.evil_evoker.attack": {
+      "loop": false,
+      "animation_length": 0.5,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -90,
+              -20,
+              0
+            ],
+            "0.35": [
+              10,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "body": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              0,
+              -15,
+              0
+            ],
+            "0.35": [
+              0,
+              5,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arms": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

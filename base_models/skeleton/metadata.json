@@ -1,0 +1,19 @@
+{
+  "name": "Skeleton",
+  "identifier": "geometry.skeleton",
+  "category": "humanoid",
+  "description": "Thin bony humanoid archer with bow, white bone texture",
+  "tags": ["undead", "hostile", "humanoid", "ranged", "night"],
+  "texture_size": [64, 32],
+  "bone_count": 6,
+  "archetype": "humanoid_biped",
+  "ai_keywords": ["skeleton", "bones", "archer", "bow", "thin", "undead", "ranged"],
+  "default_animations": ["walk", "idle", "attack"],
+  "height_blocks": 1.99,
+  "width_blocks": 0.6,
+  "files": {
+    "geometry": "geometry.geo.json",
+    "texture": "texture.png",
+    "animations": "animations.json"
+  }
+}

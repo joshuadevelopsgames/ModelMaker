@@ -1,0 +1,19 @@
+{
+  "name": "Creeper",
+  "identifier": "geometry.creeper",
+  "category": "quadruped",
+  "description": "Iconic four-legged explosive mob with no arms and distinctive sad face",
+  "tags": ["hostile", "explosive", "iconic", "overworld"],
+  "texture_size": [64, 32],
+  "bone_count": 7,
+  "archetype": "quadruped_armless",
+  "ai_keywords": ["creeper", "explosion", "green", "four legs", "no arms", "sad face", "iconic"],
+  "default_animations": ["walk", "idle", "attack"],
+  "height_blocks": 1.7,
+  "width_blocks": 0.6,
+  "files": {
+    "geometry": "geometry.geo.json",
+    "texture": "texture.png",
+    "animations": "animations.json"
+  }
+}

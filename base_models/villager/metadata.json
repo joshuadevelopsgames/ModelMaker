@@ -1,0 +1,19 @@
+{
+  "name": "Villager",
+  "identifier": "geometry.villager",
+  "category": "humanoid",
+  "description": "Passive NPC with brown robe, big nose, hat brim, and crossed arms",
+  "tags": ["passive", "npc", "trader", "village", "humanoid"],
+  "texture_size": [64, 64],
+  "bone_count": 7,
+  "archetype": "humanoid_robed",
+  "ai_keywords": ["villager", "npc", "trader", "nose", "robe", "crossed arms", "hat", "passive"],
+  "default_animations": ["walk", "idle", "attack"],
+  "height_blocks": 1.95,
+  "width_blocks": 0.6,
+  "files": {
+    "geometry": "geometry.geo.json",
+    "texture": "texture.png",
+    "animations": "animations.json"
+  }
+}

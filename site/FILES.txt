@@ -1,0 +1,117 @@
+Model Maker Site - File Summary
+================================
+
+ROOT CONFIGURATION:
+  package.json              - Next.js 16 + React 19 dependencies
+  next.config.ts            - Minimal Next.js configuration
+  tsconfig.json             - TypeScript compiler options
+  postcss.config.mjs        - Tailwind CSS configuration
+  .gitignore                - Git ignore patterns
+  .env.example              - Environment variables template
+
+DOCUMENTATION:
+  README.md                 - Full API documentation + setup
+  SETUP_GUIDE.md            - Quick start guide with examples
+  ARCHITECTURE.md           - Design decisions + data flows
+  FILES.txt                 - This file
+
+TESTING:
+  test-api.sh               - Bash script to test all endpoints
+
+FRONTEND (Static):
+  public/
+    └── index.html          - Modified model_maker_preview.html
+                              (API base set to "" for relative paths)
+
+BACKEND (TypeScript API Routes):
+  src/
+    └── app/
+        ├── layout.tsx      - Root layout component
+        ├── page.tsx        - Root page (redirects to /index.html)
+        └── api/
+            ├── health/route.ts
+            │   └── GET /api/health
+            │       Simple health check
+            │
+            ├── library/route.ts
+            │   └── GET /api/library
+            │       Gallery items (hardcoded JSON)
+            │       15 items: 6 vanilla + 9 concept remixes
+            │
+            ├── plan/route.ts
+            │   └── POST /api/plan
+            │       LLM-powered planning via OpenRouter
+            │       Supports free + constrained modes
+            │       Input: prompt, library_id?, model?
+            │       Output: plan dict with archetype, palette, entity_name
+            │
+            └── generate/route.ts
+                └── POST /api/generate
+                    Validation stub (placeholder for backend)
+                    Future: queue to job service
+                    Input: plan dict
+                    Output: success + job_id
+
+PYTHON REFERENCE (not included, for context):
+  ../model_maker_preview.html    - Original React app
+  ../model_maker/
+    ├── gallery_library.py       - Gallery data source
+    ├── llm_planner.py           - Planning logic + prompts
+    ├── openrouter.py            - OpenRouter API client
+    ├── knowledge/
+    │   ├── entity_types.py      - Archetype registry
+    │   └── ...
+    ├── generators/
+    │   └── mob_painters.py      - Palette key hints
+    └── ...
+
+KEY MODIFICATIONS FROM ORIGINAL:
+  1. public/index.html line 13:
+     Changed: window.__MODEL_MAKER_API__ = "http://127.0.0.1:8788"
+     To:      window.__MODEL_MAKER_API__ = ""
+     (Makes React app use relative paths instead of localhost)
+
+  2. All API endpoints are TypeScript (no Python dependencies)
+
+  3. Gallery items hardcoded in TypeScript constant
+
+  4. LLM calls go directly to OpenRouter (no local API)
+
+DEPENDENCIES:
+  Runtime (package.json):
+    - next 16.2.1           (framework)
+    - react 19.2.4          (frontend library)
+    - react-dom 19.2.4      (DOM rendering)
+
+  Dev (package.json):
+    - typescript ^5          (type checking)
+    - tailwindcss ^4         (CSS framework)
+    - @types/react ^19       (React types)
+    - eslint ^9              (linting)
+
+  External (not in package.json, loaded from CDN):
+    - React 18 (production.min.js)
+    - Three.js r128
+    - Babel standalone
+    - Tailwind CSS (CDN)
+
+TOTAL FILE COUNT: 13 files
+  - 5 config files
+  - 3 docs
+  - 1 test script
+  - 1 HTML
+  - 6 TypeScript
+  
+SIZE: ~150 KB total (includes 2545-line HTML)
+
+VERCEL DEPLOYMENT PATHS:
+  Git repo → Vercel → https://YOUR_PROJECT.vercel.app/
+  Environment variables: OPENROUTER_API_KEY
+
+QUICK START:
+  npm install
+  cp .env.example .env.local
+  # Edit .env.local with OPENROUTER_API_KEY
+  npm run dev
+  # Open http://localhost:3000
+

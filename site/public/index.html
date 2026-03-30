@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model Maker - Minecraft Entity Designer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Default API for static preview. Override before load if needed. -->
+    <script>window.__MODEL_MAKER_API__ = "";</script>
+    <style>.icon-svg { display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em; }</style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useRef, useEffect, useCallback, useMemo } = React;
+        const { createRoot } = ReactDOM;
+        const THREE = window.THREE;
+
+// Simple icon components that render SVG
+        const Home = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-3m0 0l7-4 7 4M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9m-9 13l4-8m4 8V7" />
+            </svg>
+        );
+
+        const Sparkles = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+            </svg>
+        );
+
+        const Wrench = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        );
+
+        const Grid3X3 = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            </svg>
+        );
+
+        const ChevronRight = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+        );
+
+        const ChevronDown = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+        );
+
+        const Search = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        );
+
+        const Box = ({ className = "w-4 h-4", style = {} }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" style={style}>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.25 6.375c0 2.278-4.22 4.125-9.25 4.125S2 8.653 2 6.375m18.25 0A2.447 2.447 0 0020.5 3.75c0-.98-.904-1.813-2.25-1.813-1.346 0-2.25.832-2.25 1.813m18.25 2.625v10.5A2.447 2.447 0 0020.25 21H3.75A2.447 2.447 0 012 18.375V6.375m20.25 0h-18.5" />
+            </svg>
+        );
+
+        const Move = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V8zM14 8a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1h-2a1 1 0 01-1-1V8zM4 18a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1v-2z" />
+            </svg>
+        );
+
+        const RotateCw = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+        );
+
+        const Maximize = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6m0 0v4m0-4l5 5m8 0h4m0 0v-4m0 4l-5-5M4 18h4m0 0v-4m0 4l5-5m8 0h4m0 0v4m0-4l-5 5" />
+            </svg>
+        );
+
+        const Paintbrush = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.5a2 2 0 00-1 3.75A4 4 0 007 21z" />
+            </svg>
+        );
+
+        const Eraser = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M17.712 17.712a9.001 9.001 0 01-12.728-12.728m0 12.728a9.001 9.001 0 0012.728-12.728" />
+            </svg>
+        );
+
+        const Undo = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+        );
+
+        const Redo = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+        );
+
+        const Download = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+        );
+
+        const Settings = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        );
+
+        const MousePointer = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+        );
+
+        const Eye = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+        );
+
+        const EyeOff = ({ className = "w-4 h-4" }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-4.803m5.596-3.856a3.375 3.375 0 11-4.753 4.753m4.753-4.753L9.172 9.172m5.656 5.656l.94.94A3 3 0 0015 12a3 3 0 00-4.243-4.243l.94.94" />
+            </svg>
+        );
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        // Color palette constants
+        const colors = {
+          bgBase: "#09090b",
+          bgSurface: "#111113",
+          bgElevated: "#18181b",
+          bgInput: "#1c1c20",
+          bgHover: "#27272a",
+          border: "#27272a",
+          borderSubtle: "#1e1e22",
+          borderHover: "#3f3f46",
+          textPrimary: "#fafafa",
+          textSecondary: "#a1a1aa",
+          textMuted: "#71717a",
+          accent: "#5eead4",
+          accentDim: "#0d9488",
+          editorBg: "#0c1117",
+          gridMajor: "#1a2233",
+          gridMinor: "#131a24",
+        };
+        
+        /** Set window.__MODEL_MAKER_API__ = "http://127.0.0.1:8788" in HTML, or run UI from same origin as uvicorn. */
+        const API_BASE =
+          (typeof window !== "undefined" && window.__MODEL_MAKER_API__) || "http://127.0.0.1:8788";
+        
+        const GALLERY_TEXTURE_DATA_URLS = {
+          zombie: "data:image/png;base64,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",
+          skeleton: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAMAAACVQ462AAAAJFBMVEUAAACtq628vLzT09PLyclJSUmCgoLj4+N5dnaOjY6lpaWXl5fGmX44AAAAAXRSTlMAQObYZgAAAWdJREFUeNqllAGOrDAMQ2On8Mfx/e/7RQujWYQKu/MsQIX0oaaCOLDljgbxW0yQpB2d3wvIYfhGUFn4QoBikfizAJlwfrsEvgX+g6DYBZYkPxcAJMH9dFwBjHt4JOi1LZHZdgOGAQ8EVfv0/MfMQ1FV6NQDQZHMD0jWm3uBbQiZbVkal6VlQrDt6jjukM1cAYBrv2DNsRW2Ld0LXjJXSUtH0krrpYO4YysFufeBG5D0Ooh7ZDkuMWAb3Eey4sT8QTDCjuD0ReWRuAARRASmdTAN81JgAyY8rWONxI50rJqwJZcKKh91FwLUdsQnYgQVO6jruoEqm8p+j2WQSIKEJZcJl0kUrgREIyHFJyBAxE5jv1XaEmdcPT97EE46jh6wqfyuO2OMnPaPDMRO72lxJM4URmZNRLeMxJkH371rJrBGJgJ5VgePTAR9FjESd7TWMqEIIbNtIxaYLZ6CstEgocEuFEBOfq7/Ad2BEFP+KMk5AAAAAElFTkSuQmCC",
+          creeper: "data:image/png;base64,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",
+          villager: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAASFBMVEUAAAC+iGy3gnKze2Kja021e2d1Ry8jIyMjGBR3QjUzJBH///8AlhFcQjp/e3dISElMODM9LSmUj4mBfXlUU1NvbWpjYmCQXkMJy9PIAAAAAXRSTlMAQObYZgAAAiJJREFUeNrtlO1u2zAMRXPvtbuPdm5iW9L7v+loioKLLZut5s8G5MCAZMU8IqlAlwZAASQqulxeXkq5nAcUARDF6RdQglO+GEVbeJciEnhEAEOfF8AT4KMCYG9iJ0BDTtfOO1SMaJxqHvegKERsojOpx+fas2hQJwWxdQxCgzgnIEAS8KFKOnoAh/zuVE9z8oRAiua9vklvr9FKiXJ4LIjOFxeptGNoHAsIikDRN0MF/soOgUSKKHIKKFI7l/+VNI7kOKacc0p5o1sAg8nijUNBMr4aH1YIcMQdATYIHAnwpwwI51hAAOPdDOjuI8E4ErzXRAICuAtyjl0aKS0pp5HAaIJUGYyU4JCUBCME+y6bZ7VhWeIYbWYr61q3WAnCCIFYBdM0LUtel2WpAjfMaTTSvOQtflvbJoJcQVEE5YIpZf/IgqdpnqfNYi+zZV3j/XGSAAgStwdQlDBIIjV4DebyOpLlM882S8krcEiAoGionYSkKE1OVJw9PqXWg2UxE4QNOu3GrvUgHip6tlofltXj3999xSbgx8tOVQCBvhaDn8ga8REeTVixIUQCIWh7y38S7fN3CwpiGvztVq4ekdfg9uN6u/7CXYFIoEHw1rjefuO+wACEOpJW6k4OkpMvjwJCBc4Ao1tAchjirzx8TqAiVArAbgGAJlAB1bm7AQwCQCOyQJcAgIZdMHQLKHrtISgD1J0BC4Dm0pbBkydPnvwz/ATPpTJ+4GERxQAAAABJRU5ErkJggg==",
+          iron_golem: "data:image/png;base64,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",
+          phantom: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAPFBMVEUAAAApL0otP1Y3Q3dDUYpQYaSVjHl5bmCpm4fDuaHc2cAKtAViTUM2RFqmgXl+YnvAnIXVt5QfJT8AAAAJxLggAAAAAXRSTlMAQObYZgAAAfFJREFUeNrtlO2yqjAMRZudtGkVkuJ5/3e9hHOU0cEv7l/WVBywe5lmWtLC5XLR+TO6mfmYvoeIKhE5iAi+RwBULOm47hBAWFlAYGbsEbAEDA6QvuJCBJYcCINupE8ZiQjn85w/nyM//pE+xcOQJQrIkXe3wNPXgJXh1iO7C9Wiar13S/sAV4a5+14BSxP2PnVP+6jt1GqfpqnfPRYGA+4uoA8q6GZ2L1ARBqK38kbQTqdTs7kCu68gCxjRXMcHFUzBgyCzsJtb50+W4Ob3Sygaezx667ydU/4dhAG03mlR+qtAmJfmyrZg4JnR3cdx9NvdOOgwLq1plVmsW588bRGTzTzG9SseebBUIFJKnisws/QSUto6hJJnSp9m/N1Z0MGHdWNfEREulysEEDhtgQpbD1I0HSCiOF3mq4BAo20LGnrv6crPC9Im2rT7KtiY9eYnVLj5OovTCr8WQBFjWK5K80oXgSSJZMSZXgpGJxquw8ebgHPSSMv9q55C8J4fyZJZIy7CoERJI53oqUD1QZCFS5LM83AQSOc8JcJTQb0T5Jy55rDkXByAItKE4Zmg6oNA2pKXLMUdCoBi6FNBjdyNUttCrbXoTPlD9dmOaosAVyJ/M5SCX15tiNbi2Ves/a+1No3/UtV0cHBwcHBw8B/8Az2zHpfIhh06AAAAAElFTkSuQmCC"
+        };
+        
+        const ARCHETYPE_TO_SKIN_KEY = {
+          zombie: "zombie",
+          skeleton: "skeleton",
+          creeper: "creeper",
+          villager: "villager",
+          illager: "villager",
+          iron_golem: "iron_golem",
+          phantom: "phantom",
+          standard: "zombie",
+        };
+        
+        function getGallerySkinDataUrl(item) {
+          if (!item) return null;
+          const key =
+            item.kind === "vanilla"
+              ? item.id
+              : ARCHETYPE_TO_SKIN_KEY[item.archetype] || "zombie";
+          return GALLERY_TEXTURE_DATA_URLS[key] || null;
+        }
+        
+        function GallerySkinPreview({ item, className, imgClassName = "max-h-[85%] max-w-[85%] w-auto h-auto" }) {
+          const src = getGallerySkinDataUrl(item);
+          if (src) {
+            return (
+              <div
+                className={className}
+                style={{ backgroundColor: "#0c0f12" }}
+              >
+                <img
+                  src={src}
+                  alt=""
+                  className={imgClassName}
+                  style={{ imageRendering: "pixelated", objectFit: "contain" }}
+                />
+              </div>
+            );
+          }
+          return (
+            <div className={className} style={{ backgroundColor: item.bg }}>
+              <div className="w-[55%] h-[55%] max-w-[5rem] max-h-[5rem]" style={{ color: item.color }}>
+                <item.Silhouette color={item.color} />
+              </div>
+            </div>
+          );
+        }
+        
+        // Pixel art silhouette components
+        const EvokerSilhouette = ({ color }) => (
+          <svg viewBox="0 0 8 12" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+            <rect x="3" y="0" width="2" height="2" fill={color} opacity="0.8" />
+            <rect x="2" y="2" width="4" height="2" fill={color} opacity="0.6" />
+            <rect x="1" y="3" width="1" height="2" fill={color} opacity="0.5" />
+            <rect x="6" y="3" width="1" height="2" fill={color} opacity="0.5" />
+            <rect x="2" y="5" width="4" height="4" fill={color} opacity="0.4" />
+            <rect x="2" y="9" width="2" height="3" fill={color} opacity="0.3" />
+            <rect x="4" y="9" width="2" height="3" fill={color} opacity="0.3" />
+          </svg>
+        );
+        
+        const ZombieSilhouette = ({ color }) => (
+          <svg viewBox="0 0 8 12" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+            <rect x="3" y="0" width="2" height="2" fill={color} opacity="0.8" />
+            <rect x="2" y="2" width="4" height="3" fill={color} opacity="0.7" />
+            <rect x="1" y="4" width="2" height="3" fill={color} opacity="0.5" />
+            <rect x="5" y="4" width="2" height="3" fill={color} opacity="0.5" />
+            <rect x="2" y="7" width="4" height="2" fill={color} opacity="0.6" />
+            <rect x="2" y="9" width="2" height="3" fill={color} opacity="0.4" />
+            <rect x="4" y="9" width="2" height="3" fill={color} opacity="0.4" />
+          </svg>
+        );
+        
+        const SentinelSilhouette = ({ color }) => (
+          <svg viewBox="0 0 8 14" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+            <rect x="3" y="0" width="2" height="2" fill={color} opacity="0.8" />
+            <rect x="2" y="2" width="4" height="3" fill={color} opacity="0.7" />
+            <rect x="1" y="5" width="2" height="4" fill={color} opacity="0.6" />
+            <rect x="5" y="5" width="2" height="4" fill={color} opacity="0.6" />
+            <rect x="2" y="9" width="4" height="2" fill={color} opacity="0.7" />
+            <rect x="2" y="11" width="2" height="3" fill={color} opacity="0.5" />
+            <rect x="4" y="11" width="2" height="3" fill={color} opacity="0.5" />
+          </svg>
+        );
+        
+        const PhantomSilhouette = ({ color }) => (
+          <svg viewBox="0 0 10 8" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+            <rect x="4" y="0" width="2" height="2" fill={color} opacity="0.8" />
+            <rect x="1" y="2" width="8" height="3" fill={color} opacity="0.6" />
+            <rect x="0" y="3" width="2" height="2" fill={color} opacity="0.4" />
+            <rect x="8" y="3" width="2" height="2" fill={color} opacity="0.4" />
+            <rect x="2" y="5" width="6" height="3" fill={color} opacity="0.5" />
+          </svg>
+        );
+        
+        const SkeletonSilhouette = ({ color }) => (
+          <svg viewBox="0 0 8 12" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+            <rect x="3" y="0" width="2" height="2" fill={color} opacity="0.8" />
+            <rect x="2" y="2" width="4" height="3" fill={color} opacity="0.7" />
+            <rect x="1" y="4" width="1" height="3" fill={color} opacity="0.5" />
+            <rect x="6" y="4" width="1" height="3" fill={color} opacity="0.5" />
+            <rect x="2" y="7" width="4" height="2" fill={color} opacity="0.6" />
+            <rect x="2" y="9" width="1" height="3" fill={color} opacity="0.4" />
+            <rect x="5" y="9" width="1" height="3" fill={color} opacity="0.4" />
+          </svg>
+        );
+        
+        const CreeperSilhouette = ({ color }) => (
+          <svg viewBox="0 0 10 12" className="w-full h-full" style={{ imageRendering: "pixelated" }}>
+            <rect x="3" y="0" width="4" height="4" fill={color} opacity="0.85" />
+            <rect x="2" y="4" width="6" height="5" fill={color} opacity="0.7" />
+            <rect x="1" y="6" width="2" height="2" fill={color} opacity="0.45" />
+            <rect x="7" y="6" width="2" height="2" fill={color} opacity="0.45" />
+            <rect x="1" y="9" width="3" height="3" fill={color} opacity="0.55" />
+            <rect x="6" y="9" width="3" height="3" fill={color} opacity="0.55" />
+          </svg>
+        );
+        
+        /** Official vanilla bases under base_models/ — MCP archetype + repo paths for AI workflows */
+        const VANILLA_BASE_MODELS = [
+          { id: "zombie", name: "Zombie", type: "Humanoid", bones: 7, archetype: "zombie", bg: "#1a3a1e", color: "#5a8731", Silhouette: ZombieSilhouette },
+          { id: "skeleton", name: "Skeleton", type: "Humanoid", bones: 7, archetype: "skeleton", bg: "#2a2a28", color: "#d4d0c8", Silhouette: SkeletonSilhouette },
+          { id: "creeper", name: "Creeper", type: "Quadruped", bones: 6, archetype: "creeper", bg: "#1a2e1a", color: "#4ade80", Silhouette: CreeperSilhouette },
+          { id: "villager", name: "Villager", type: "Humanoid", bones: 7, archetype: "villager", bg: "#3d2e1f", color: "#eab308", Silhouette: EvokerSilhouette },
+          { id: "iron_golem", name: "Iron Golem", type: "Humanoid", bones: 7, archetype: "iron_golem", bg: "#3a3a42", color: "#94a3b8", Silhouette: SentinelSilhouette },
+          { id: "phantom", name: "Phantom", type: "Flying", bones: 8, archetype: "phantom", bg: "#2a1a3a", color: "#a78bfa", Silhouette: PhantomSilhouette },
+        ];
+        
+        const VANILLA_REMIX_HINTS = {
+          zombie: "Classic undead humanoid proportions; good for rotting variants and husks.",
+          skeleton: "Thin 2px limbs; ideal for wraiths, strays, and bone-themed mobs.",
+          creeper: "Four short legs, no arms; use for spore beasts or small quadruped bombers.",
+          villager: "Big head, nose, crossed arms; traders, cultists, civilians.",
+          iron_golem: "Huge body, long arms; golems, constructs, bosses.",
+          phantom: "Membrane wings + tail; flying horrors and sky mobs.",
+        };
+        
+        /** Curated gallery concepts — ids match model_maker/gallery_library.py */
+        const LIBRARY_CONCEPTS = [
+          { id: "lib_evil_evoker", name: "Evil Evoker", category: "Humanoid", archetype: "illager", palette: "illager", bones: 14, silhouette_key: "evoker", bg: "#5b1d5a", color: "#c084fc", remixHint: "Dark-robed spellcaster with ominous palette; variant illager boss vibes." },
+          { id: "lib_armored_zombie", name: "Armored Zombie", category: "Humanoid", archetype: "zombie", palette: "zombie", bones: 12, silhouette_key: "zombie", bg: "#1a3a2e", color: "#22c55e", remixHint: "Heavier zombie soldier; keep zombie UV layout, add armor read in texture." },
+          { id: "lib_iron_sentinel", name: "Iron Sentinel", category: "Humanoid", archetype: "iron_golem", palette: "iron_golem", bones: 16, silhouette_key: "iron_golem", bg: "#2a2a32", color: "#a1a1aa", remixHint: "Sleeker construct guardian; iron golem skeleton, refined metal skin." },
+          { id: "lib_nether_phantom", name: "Nether Phantom", category: "Flying", archetype: "phantom", palette: "phantom", bones: 8, silhouette_key: "phantom", bg: "#5a1a1a", color: "#ef4444", remixHint: "Crimson / ash wing tones; nether-themed flying stalker." },
+          { id: "lib_blaze_knight", name: "Blaze Knight", category: "Humanoid", archetype: "standard", palette: "knight", bones: 14, silhouette_key: "evoker", bg: "#5a3a0f", color: "#f59e0b", remixHint: "Armored humanoid knight with fiery accents; standard player-like rig." },
+          { id: "lib_ender_watcher", name: "Ender Watcher", category: "Humanoid", archetype: "standard", palette: "dark_knight", bones: 10, silhouette_key: "zombie", bg: "#2a1a4a", color: "#818cf8", remixHint: "Tall dark humanoid; ender purple highlights on standard proportions." },
+          { id: "lib_cave_spider", name: "Cave Spider", category: "Quadruped", archetype: "creeper", palette: "creeper", bones: 9, silhouette_key: "creeper", bg: "#3a3a3a", color: "#78716c", remixHint: "Low creepy crawler; creeper leg layout, spider-like texture story." },
+          { id: "lib_frost_wraith", name: "Frost Wraith", category: "Flying", archetype: "phantom", palette: "phantom", bones: 6, silhouette_key: "phantom", bg: "#0a2a3a", color: "#67e8f9", remixHint: "Icy translucent wings; cold palette on phantom base." },
+          { id: "lib_magma_crawler", name: "Magma Crawler", category: "Quadruped", archetype: "creeper", palette: "creeper", bones: 11, silhouette_key: "creeper", bg: "#5a2a0a", color: "#fb923c", remixHint: "Heat-cracked carapace; quadruped creeper rig, magma palette." },
+        ];
+        
+        const SILHOUETTE_BY_KEY = {
+          zombie: ZombieSilhouette,
+          skeleton: SkeletonSilhouette,
+          creeper: CreeperSilhouette,
+          villager: EvokerSilhouette,
+          iron_golem: SentinelSilhouette,
+          phantom: PhantomSilhouette,
+          evoker: EvokerSilhouette,
+        };
+        
+        function buildModelLibrary() {
+          const vanilla = VANILLA_BASE_MODELS.map((m) => ({
+            ...m,
+            kind: "vanilla",
+            category: m.type,
+            palette: m.archetype,
+            silhouette_key: m.id,
+            remixHint: VANILLA_REMIX_HINTS[m.id] || "",
+          }));
+          const concepts = LIBRARY_CONCEPTS.map((c) => ({
+            ...c,
+            kind: "concept",
+            Silhouette: SILHOUETTE_BY_KEY[c.silhouette_key] || EvokerSilhouette,
+          }));
+          return [...vanilla, ...concepts];
+        }
+        
+        const MODEL_LIBRARY = buildModelLibrary();
+        
+        function libraryItemById(id) {
+          if (!id) return null;
+          return MODEL_LIBRARY.find((x) => x.id === id) || null;
+        }
+        
+        // Vanilla mob rigs for AI Create 3D preview (aligned with mob_gallery_3d.jsx)
+        const PREVIEW_MOBS = [
+          {
+            name: "Zombie", texKey: "zombie", texW: 64, texH: 64, camDist: 2.8, centerY: 1.0,
+            color: "#5a8731",
+            bones: [
+              { name: "body", pivot: [0, 24, 0], cubes: [{ origin: [-4, 12, -2], size: [8, 12, 4], uv: [16, 16] }] },
+              { name: "head", parent: "body", pivot: [0, 24, 0], cubes: [{ origin: [-4, 24, -4], size: [8, 8, 8], uv: [0, 0] }] },
+              { name: "hat", parent: "head", pivot: [0, 24, 0], cubes: [{ origin: [-4, 24, -4], size: [8, 8, 8], uv: [32, 0], inflate: 0.5 }] },
+              { name: "leftArm", parent: "body", pivot: [5, 22, 0], cubes: [{ origin: [4, 12, -2], size: [4, 12, 4], uv: [32, 48] }] },
+              { name: "rightArm", parent: "body", pivot: [-5, 22, 0], mirror: true, cubes: [{ origin: [-8, 12, -2], size: [4, 12, 4], uv: [40, 16] }] },
+              { name: "leftLeg", parent: "body", pivot: [1.9, 12, 0], cubes: [{ origin: [-0.1, 0, -2], size: [4, 12, 4], uv: [16, 48] }] },
+              { name: "rightLeg", parent: "body", pivot: [-1.9, 12, 0], mirror: true, cubes: [{ origin: [-3.9, 0, -2], size: [4, 12, 4], uv: [0, 16] }] },
+            ],
+          },
+          {
+            name: "Skeleton", texKey: "skeleton", texW: 64, texH: 32, camDist: 2.8, centerY: 1.0,
+            color: "#c1c1c1",
+            bones: [
+              { name: "body", pivot: [0, 24, 0], cubes: [{ origin: [-4, 12, -2], size: [8, 12, 4], uv: [16, 16] }] },
+              { name: "head", parent: "body", pivot: [0, 24, 0], cubes: [{ origin: [-4, 24, -4], size: [8, 8, 8], uv: [0, 0] }] },
+              { name: "leftArm", parent: "body", pivot: [5, 22, 0], cubes: [{ origin: [4, 12, -1], size: [2, 12, 2], uv: [40, 16] }] },
+              { name: "rightArm", parent: "body", pivot: [-5, 22, 0], mirror: true, cubes: [{ origin: [-6, 12, -1], size: [2, 12, 2], uv: [40, 16] }] },
+              { name: "leftLeg", parent: "body", pivot: [1.9, 12, 0], cubes: [{ origin: [1.9, 0, -1], size: [2, 12, 2], uv: [0, 16] }] },
+              { name: "rightLeg", parent: "body", pivot: [-1.9, 12, 0], mirror: true, cubes: [{ origin: [-3.9, 0, -1], size: [2, 12, 2], uv: [0, 16] }] },
+            ],
+          },
+          {
+            name: "Creeper", texKey: "creeper", texW: 64, texH: 32, camDist: 2.5, centerY: 0.8,
+            color: "#4aa84a",
+            bones: [
+              { name: "body", pivot: [0, 6, 0], cubes: [{ origin: [-4, 6, -2], size: [8, 12, 4], uv: [16, 16] }] },
+              { name: "head", parent: "body", pivot: [0, 18, 0], cubes: [{ origin: [-4, 18, -4], size: [8, 8, 8], uv: [0, 0] }] },
+              { name: "leg0", parent: "body", pivot: [-2, 6, -4], cubes: [{ origin: [-4, 0, -6], size: [4, 6, 4], uv: [0, 16] }] },
+              { name: "leg1", parent: "body", pivot: [2, 6, -4], cubes: [{ origin: [0, 0, -6], size: [4, 6, 4], uv: [0, 16] }] },
+              { name: "leg2", parent: "body", pivot: [-2, 6, 4], cubes: [{ origin: [-4, 0, 2], size: [4, 6, 4], uv: [0, 16] }] },
+              { name: "leg3", parent: "body", pivot: [2, 6, 4], cubes: [{ origin: [0, 0, 2], size: [4, 6, 4], uv: [0, 16] }] },
+            ],
+          },
+          {
+            name: "Villager", texKey: "villager", texW: 64, texH: 64, camDist: 2.8, centerY: 1.0,
+            color: "#6b4226",
+            bones: [
+              { name: "body", pivot: [0, 24, 0], cubes: [{ origin: [-4, 12, -3], size: [8, 12, 6], uv: [16, 20] }] },
+              { name: "head", parent: "body", pivot: [0, 24, 0], cubes: [{ origin: [-4, 24, -4], size: [8, 10, 8], uv: [0, 0] }] },
+              { name: "nose", parent: "head", pivot: [0, 26, 0], cubes: [{ origin: [-1, 23, -6], size: [2, 4, 2], uv: [24, 0], flipEastWestU: true }] },
+              { name: "arms", parent: "body", pivot: [0, 22, 0], rotation: [-42.97, 0, 0], cubes: [{ origin: [-8, 15.95, -2], size: [4, 8, 4], uv: [44, 22] }, { origin: [4, 15.95, -2], size: [4, 8, 4], uv: [44, 22] }, { origin: [-4, 16, -2], size: [8, 4, 4], uv: [40, 38] }] },
+              { name: "leftLeg", parent: "body", pivot: [2, 12, 0], cubes: [{ origin: [0, 0, -2], size: [4, 12, 4], uv: [0, 22] }] },
+              { name: "rightLeg", parent: "body", pivot: [-2, 12, 0], mirror: true, cubes: [{ origin: [-4, 0, -2], size: [4, 12, 4], uv: [0, 22] }] },
+            ],
+          },
+          {
+            name: "Iron Golem", texKey: "iron_golem", texW: 128, texH: 128, camDist: 4.2, centerY: 1.3,
+            color: "#a3a39e",
+            bones: [
+              { name: "body", pivot: [0, 31, 0], cubes: [{ origin: [-9, 21, -6], size: [18, 12, 11], uv: [0, 40] }, { origin: [-4.5, 16, -3], size: [9, 5, 6], uv: [0, 70] }] },
+              { name: "head", parent: "body", pivot: [0, 31, -2], cubes: [{ origin: [-4, 33, -7], size: [8, 10, 8], uv: [0, 0] }] },
+              { name: "nose", parent: "head", pivot: [0, 34, -8], cubes: [{ origin: [-1, 33.5, -9.5], size: [2, 4, 2], uv: [24, 0], flipEastWestU: true }] },
+              { name: "leftArm", parent: "body", pivot: [0, 31, 0], cubes: [{ origin: [9, 3.5, -3], size: [4, 30, 6], uv: [60, 21] }] },
+              { name: "rightArm", parent: "body", pivot: [0, 31, 0], cubes: [{ origin: [-13, 3.5, -3], size: [4, 30, 6], uv: [60, 58] }] },
+              { name: "leftLeg", parent: "body", pivot: [5, 13, 0], cubes: [{ origin: [1.5, 0, -3], size: [6, 16, 5], uv: [37, 0] }] },
+              { name: "rightLeg", parent: "body", pivot: [-4, 13, 0], cubes: [{ origin: [-7.5, 0, -3], size: [6, 16, 5], uv: [60, 0] }] },
+            ],
+          },
+          {
+            name: "Phantom", texKey: "phantom", texW: 64, texH: 64, camDist: 3.5, centerY: 1.5,
+            color: "#3b4152",
+            bones: [
+              { name: "body", pivot: [0, 24, 0], cubes: [{ origin: [-3, 23, -8], size: [5, 3, 9], uv: [0, 8] }] },
+              { name: "head", parent: "body", pivot: [0, 23, -7], cubes: [{ origin: [-4, 22, -12], size: [7, 3, 5], uv: [0, 0] }] },
+              { name: "tail_base", parent: "body", pivot: [0, 24, 1], cubes: [{ origin: [-2, 24, 1], size: [3, 2, 6], uv: [3, 20] }] },
+              { name: "tail_tip", parent: "tail_base", pivot: [0, 24, 7], cubes: [{ origin: [-1, 24.5, 7], size: [1, 1, 6], uv: [4, 29] }] },
+              { name: "left_wing", parent: "body", pivot: [2, 24, -8], cubes: [{ origin: [2, 24, -8], size: [6, 2, 9], uv: [23, 12] }] },
+              { name: "left_wing_tip", parent: "left_wing", pivot: [8, 24, -8], cubes: [{ origin: [8, 24.5, -8], size: [13, 1, 9], uv: [16, 24] }] },
+              { name: "right_wing", parent: "body", pivot: [-3, 24, -8], cubes: [{ origin: [-9, 24, -8], size: [6, 2, 9], uv: [23, 12], mirror: true }] },
+              { name: "right_wing_tip", parent: "right_wing", pivot: [-9, 24, -8], cubes: [{ origin: [-22, 24.5, -8], size: [13, 1, 9], uv: [16, 24], mirror: true }] },
+            ],
+          },
+        ];
+        
+        function previewBuildBedrockCube(origin, size, uvOrigin, texW, texH, inflate = 0, opts = {}) {
+          const flipEW = opts.flipEastWestU === true;
+          const mir = opts.mirror === true;
+          const [ox, oy, oz] = origin;
+          const [w, h, d] = size;
+          const [uvU, uvV] = uvOrigin;
+          const inf = inflate || 0;
+          const s = 1 / 16;
+          const x0 = (ox - inf) * s, y0 = (oy - inf) * s, z0 = (oz - inf) * s;
+          const x1 = (ox + w + inf) * s, y1 = (oy + h + inf) * s, z1 = (oz + d + inf) * s;
+          const geometry = new THREE.BufferGeometry();
+          const vertices = [];
+          const uvs = [];
+          const normals = [];
+          function addFace(v0, v1, v2, v3, normal, fuv, fw, fh, flipU = false) {
+            vertices.push(...v0, ...v1, ...v2, ...v0, ...v2, ...v3);
+            for (let i = 0; i < 6; i++) normals.push(...normal);
+            let u0n = fuv[0] / texW;
+            let u1n = (fuv[0] + fw) / texW;
+            if (flipU) {
+              const t = u0n;
+              u0n = u1n;
+              u1n = t;
+            }
+            const v0n = 1 - (fuv[1] + fh) / texH;
+            const v1n = 1 - fuv[1] / texH;
+            uvs.push(u0n, v0n, u1n, v0n, u1n, v1n, u0n, v0n, u1n, v1n, u0n, v1n);
+          }
+          addFace([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], [uvU + 2 * d + w, uvV + d], w, h, mir);
+          addFace([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], [uvU + d, uvV + d], w, h, mir);
+          addFace([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], [uvU + d, uvV], w, d, mir);
+          addFace([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], [uvU + d + w, uvV], w, d, mir);
+          addFace([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], [uvU + d + w, uvV + d], d, h, mir !== flipEW);
+          addFace([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], [uvU, uvV + d], d, h, mir !== flipEW);
+          geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+          geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+          geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+          return geometry;
+        }
+        
+        function previewBoneDepth(bone, byName) {
+          if (!bone.parent || !byName[bone.parent]) return 0;
+          return 1 + previewBoneDepth(byName[bone.parent], byName);
+        }
+        
+        function previewSortBonesByDepth(bones) {
+          const byName = Object.fromEntries(bones.map((b) => [b.name, b]));
+          return [...bones].sort((a, b) => previewBoneDepth(a, byName) - previewBoneDepth(b, byName));
+        }
+        
+        function previewBoneDepthBias(texKey, boneName) {
+          const n = boneName.toLowerCase();
+          if (texKey === "phantom") {
+            if (n === "body") return { factor: 2, units: 2, order: 0 };
+            if (n === "head") return { factor: -4, units: -4, order: 10 };
+            if (n.includes("wing") || n.startsWith("tail")) return { factor: -1, units: -1, order: 4 };
+          }
+          if (n === "body") return { factor: 1, units: 1, order: 0 };
+          if (n === "head" || n === "hat") return { factor: -1, units: -1, order: 2 };
+          if (n === "nose") return { factor: -2, units: -2, order: 5 };
+          if (n.includes("leg")) return { factor: 0, units: 0, order: 3 };
+          return { factor: -2, units: -2, order: 1 };
+        }
+        
+        function previewBuildMobModel(mobDef, texture) {
+          const { bones, texW, texH, texKey } = mobDef;
+          const baseMaterial = new THREE.MeshLambertMaterial({
+            map: texture, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide,
+          });
+          const sorted = previewSortBonesByDepth(bones);
+          const pivotByName = Object.fromEntries(bones.map((b) => [b.name, b.pivot]));
+          const boneGroups = {};
+          const root = new THREE.Group();
+          const s = 1 / 16;
+          const tk = texKey || "";
+          sorted.forEach((bone) => {
+            const group = new THREE.Group();
+            const [px, py, pz] = bone.pivot;
+            const bias = previewBoneDepthBias(tk, bone.name);
+            if (bone.parent && pivotByName[bone.parent]) {
+              const [ppx, ppy, ppz] = pivotByName[bone.parent];
+              group.position.set((px - ppx) * s, (py - ppy) * s, (pz - ppz) * s);
+            } else {
+              group.position.set(px * s, py * s, pz * s);
+            }
+            if (bone.rotation) {
+              const [rx, ry, rz] = bone.rotation;
+              group.rotation.order = "XYZ";
+              group.rotation.set((-rx * Math.PI) / 180, (ry * Math.PI) / 180, (rz * Math.PI) / 180);
+            }
+            bone.cubes.forEach((cube) => {
+              const geo = previewBuildBedrockCube(cube.origin, cube.size, cube.uv, texW, texH, cube.inflate ?? 0, {
+                flipEastWestU: cube.flipEastWestU === true,
+                mirror: bone.mirror === true || cube.mirror === true,
+              });
+              const mat = baseMaterial.clone();
+              mat.polygonOffset = true;
+              mat.polygonOffsetFactor = bias.factor;
+              mat.polygonOffsetUnits = bias.units;
+              const mesh = new THREE.Mesh(geo, mat);
+              mesh.renderOrder = bias.order;
+              mesh.position.set(-px * s, -py * s, -pz * s);
+              group.add(mesh);
+            });
+            boneGroups[bone.name] = group;
+            if (bone.parent && boneGroups[bone.parent]) {
+              boneGroups[bone.parent].add(group);
+            } else {
+              root.add(group);
+            }
+          });
+          return root;
+        }
+        
+        function mobDefForLibraryItem(item) {
+          if (!item) return null;
+          if (item.kind === "vanilla") {
+            return PREVIEW_MOBS.find((m) => m.texKey === item.id) || null;
+          }
+          const key = ARCHETYPE_TO_SKIN_KEY[item.archetype] || "zombie";
+          return PREVIEW_MOBS.find((m) => m.texKey === key) || PREVIEW_MOBS[0];
+        }
+        
+        function loadImageElement(url) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error("texture load"));
+            img.src = url;
+          });
+        }
+        
+        function TextureLayersPanel({
+          layers,
+          setLayers,
+          texW,
+          texH,
+          previewLayerId,
+          setPreviewLayerId,
+        }) {
+          const canvasRef = useRef(null);
+          useEffect(() => {
+            const canvas = canvasRef.current;
+            if (!canvas || !texW || !texH) return;
+            let cancelled = false;
+            const cw = canvas.width;
+            const ch = canvas.height;
+            const ctx = canvas.getContext("2d");
+            const run = async () => {
+              ctx.fillStyle = "#0c0f12";
+              ctx.fillRect(0, 0, cw, ch);
+              const vis = layers.filter((l) => l.visible);
+              for (const layer of vis) {
+                if (cancelled) return;
+                try {
+                  const img = await loadImageElement(layer.url);
+                  if (cancelled) return;
+                  ctx.imageSmoothingEnabled = false;
+                  ctx.drawImage(img, 0, 0, cw, ch);
+                } catch {
+                  /* skip broken layer */
+                }
+              }
+            };
+            run();
+            return () => {
+              cancelled = true;
+            };
+          }, [layers, texW, texH]);
+        
+          const toggleVisible = (id) => {
+            setLayers((prev) => prev.map((l) => (l.id === id ? { ...l, visible: !l.visible } : l)));
+          };
+        
+          return (
+            <div
+              style={{
+                width: 200,
+                flexShrink: 0,
+                borderLeft: `1px solid ${colors.border}`,
+                backgroundColor: colors.bgSurface,
+              }}
+              className="flex flex-col overflow-hidden"
+            >
+              <p style={{ color: colors.textMuted }} className="text-[10px] uppercase tracking-widest font-medium px-3 pt-3 pb-2">
+                2D texture · layers
+              </p>
+              <div className="px-3 pb-2">
+                <canvas
+                  ref={canvasRef}
+                  width={160}
+                  height={Math.max(40, Math.round((160 * texH) / texW))}
+                  className="w-full rounded border"
+                  style={{
+                    borderColor: colors.borderSubtle,
+                    backgroundColor: colors.bgInput,
+                    imageRendering: "pixelated",
+                  }}
+                />
+              </div>
+              <div className="flex-1 overflow-y-auto px-2 pb-3 space-y-1">
+                {[...layers].reverse().map((layer) => (
+                  <button
+                    key={layer.id}
+                    type="button"
+                    onClick={() => setPreviewLayerId(layer.id)}
+                    style={{
+                      backgroundColor: previewLayerId === layer.id ? colors.bgHover : colors.bgInput,
+                      borderColor: colors.borderSubtle,
+                      color: colors.textSecondary,
+                    }}
+                    className="w-full border rounded-md px-2 py-1.5 text-left text-[11px] flex items-center gap-2"
+                  >
+                    <span
+                      role="checkbox"
+                      aria-checked={layer.visible}
+                      tabIndex={0}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleVisible(layer.id);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          toggleVisible(layer.id);
+                        }
+                      }}
+                      style={{ color: layer.visible ? colors.accent : colors.textMuted }}
+                      className="text-xs shrink-0 cursor-pointer select-none"
+                    >
+                      {layer.visible ? "●" : "○"}
+                    </span>
+                    <span className="truncate flex-1">{layer.label}</span>
+                    {previewLayerId === layer.id ? (
+                      <span style={{ color: colors.accent }} className="text-[9px] shrink-0">
+                        3D
+                      </span>
+                    ) : null}
+                  </button>
+                ))}
+                {!layers.length ? (
+                  <p style={{ color: colors.textMuted }} className="text-[10px] px-1 py-2">
+                    Pick a gallery or vanilla base to load the base sheet. Each generate adds a layer on top.
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          );
+        }
+        
+        function AICreateLibraryMobPreview({ mobDef, textureUrl, isGenerating }) {
+          const containerRef = useRef(null);
+          const rotYRef = useRef(0);
+          const rotXRef = useRef(mobDef.texKey === "phantom" ? 0.32 : 0.06);
+          const draggingRef = useRef(false);
+          const lastMouseRef = useRef({ x: 0, y: 0 });
+          const zoomRef = useRef(1);
+          const baseDistRef = useRef(mobDef.camDist);
+        
+          useEffect(() => {
+            const container = containerRef.current;
+            if (!container || !textureUrl) return;
+            let disposed = false;
+            let animId = 0;
+            const lookY = { current: 0 };
+            const mob = mobDef;
+        
+            const setup = () => {
+              const w = Math.max(1, container.clientWidth);
+              const h = Math.max(1, container.clientHeight);
+              return { w, h };
+            };
+        
+            let { w, h } = setup();
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(colors.editorBg);
+            const camera = new THREE.PerspectiveCamera(45, w / h, 0.01, 200);
+            camera.position.set(0, 0, mob.camDist);
+            camera.lookAt(0, 0, 0);
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+        
+            scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(4, 8, 5);
+            scene.add(dirLight);
+            const fillLight = new THREE.DirectionalLight(0xffffff, 0.2);
+            fillLight.position.set(-2, -3, -1);
+            scene.add(fillLight);
+        
+            const grid = new THREE.GridHelper(6, 12, colors.gridMajor, colors.gridMinor);
+            grid.position.y = -0.02;
+            scene.add(grid);
+        
+            const onMouseDown = (e) => {
+              draggingRef.current = true;
+              lastMouseRef.current = { x: e.clientX, y: e.clientY };
+            };
+            const onMouseMove = (e) => {
+              if (!draggingRef.current) return;
+              const dx = e.clientX - lastMouseRef.current.x;
+              const dy = e.clientY - lastMouseRef.current.y;
+              rotYRef.current += dx * 0.008;
+              rotXRef.current += dy * 0.005;
+              rotXRef.current = Math.max(-1.2, Math.min(1.2, rotXRef.current));
+              lastMouseRef.current = { x: e.clientX, y: e.clientY };
+            };
+            const onMouseUp = () => {
+              draggingRef.current = false;
+            };
+            const onWheel = (e) => {
+              e.preventDefault();
+              const base = baseDistRef.current;
+              zoomRef.current += e.deltaY * 0.004;
+              zoomRef.current = Math.max(base * 0.45, Math.min(base * 3.2, zoomRef.current));
+            };
+        
+            renderer.domElement.addEventListener("mousedown", onMouseDown);
+            window.addEventListener("mousemove", onMouseMove);
+            window.addEventListener("mouseup", onMouseUp);
+            renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
+        
+            const onResize = () => {
+              if (disposed) return;
+              const nw = Math.max(1, container.clientWidth);
+              const nh = Math.max(1, container.clientHeight);
+              camera.aspect = nw / nh;
+              camera.updateProjectionMatrix();
+              renderer.setSize(nw, nh);
+            };
+            window.addEventListener("resize", onResize);
+            const resizeObserver =
+              typeof ResizeObserver !== "undefined"
+                ? new ResizeObserver(() => onResize())
+                : null;
+            resizeObserver?.observe(container);
+            requestAnimationFrame(() => requestAnimationFrame(onResize));
+        
+            let model = null;
+            let loadedTex = null;
+        
+            const applyTexture = (tex) => {
+              if (disposed) {
+                tex.dispose();
+                return;
+              }
+              if (loadedTex && loadedTex !== tex) loadedTex.dispose();
+              loadedTex = tex;
+              tex.magFilter = THREE.NearestFilter;
+              tex.minFilter = THREE.NearestFilter;
+              if (typeof THREE.SRGBColorSpace !== "undefined") {
+                tex.colorSpace = THREE.SRGBColorSpace;
+              } else if (tex.encoding !== undefined && THREE.sRGBEncoding !== undefined) {
+                tex.encoding = THREE.sRGBEncoding;
+              }
+        
+              if (model) {
+                model.traverse((o) => {
+                  if (o.geometry) o.geometry.dispose();
+                  if (o.material) {
+                    o.material.map = null;
+                    o.material.dispose();
+                  }
+                });
+                scene.remove(model);
+                model = null;
+              }
+        
+              model = previewBuildMobModel(mob, tex);
+              scene.add(model);
+        
+              const box = new THREE.Box3().setFromObject(model);
+              const center = new THREE.Vector3();
+              const size = new THREE.Vector3();
+              box.getCenter(center);
+              box.getSize(size);
+              const maxDim = Math.max(size.x, size.y, size.z, 0.35);
+              lookY.current = -maxDim * 0.12;
+              model.position.sub(center);
+              const baseDist = Math.max(maxDim * 2.4, mob.camDist * 0.85);
+              baseDistRef.current = baseDist;
+              zoomRef.current = baseDist;
+              camera.position.set(0, maxDim * 0.12, baseDist);
+              camera.lookAt(0, lookY.current, 0);
+            };
+        
+            loadImageElement(textureUrl)
+              .then((img) => {
+                if (disposed) return;
+                const tex = new THREE.Texture(img);
+                tex.needsUpdate = true;
+                applyTexture(tex);
+              })
+              .catch(() => {
+                if (!disposed) console.warn("AI Create: texture load failed", textureUrl);
+              });
+        
+            const animate = () => {
+              animId = requestAnimationFrame(animate);
+              if (!draggingRef.current && model) {
+                rotYRef.current += 0.004;
+              }
+              if (model) {
+                model.rotation.y = rotYRef.current;
+                model.rotation.x = rotXRef.current;
+              }
+              const z = zoomRef.current;
+              const elev = z * 0.08;
+              camera.position.set(0, elev, z);
+              camera.lookAt(0, lookY.current, 0);
+              renderer.render(scene, camera);
+            };
+            animate();
+        
+            return () => {
+              disposed = true;
+              cancelAnimationFrame(animId);
+              resizeObserver?.disconnect();
+              window.removeEventListener("resize", onResize);
+              renderer.domElement.removeEventListener("mousedown", onMouseDown);
+              window.removeEventListener("mousemove", onMouseMove);
+              window.removeEventListener("mouseup", onMouseUp);
+              renderer.domElement.removeEventListener("wheel", onWheel);
+              if (container.contains(renderer.domElement)) {
+                container.removeChild(renderer.domElement);
+              }
+              if (model) {
+                model.traverse((o) => {
+                  if (o.geometry) o.geometry.dispose();
+                  if (o.material) {
+                    o.material.map = null;
+                    o.material.dispose();
+                  }
+                });
+                scene.remove(model);
+              }
+              if (loadedTex) loadedTex.dispose();
+              renderer.dispose();
+            };
+          }, [mobDef.name, mobDef.texKey, mobDef.texW, mobDef.texH, textureUrl]);
+        
+          return (
+            <div className="relative w-full flex-1 min-h-[280px] min-w-0">
+              <div ref={containerRef} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
+              {isGenerating ? (
+                <div
+                  className="absolute top-3 right-3 flex items-center gap-2 rounded-md px-2 py-1.5 text-xs border"
+                  style={{
+                    backgroundColor: colors.bgSurface,
+                    borderColor: colors.borderSubtle,
+                    color: colors.textSecondary,
+                  }}
+                >
+                  <span
+                    className="inline-block w-2 h-2 rounded-full animate-pulse"
+                    style={{ backgroundColor: colors.accent }}
+                  />
+                  AI running…
+                </div>
+              ) : null}
+            </div>
+          );
+        }
+        
+        // Main App Component
+        function ModelMakerApp() {
+          const [currentView, setCurrentView] = useState("home");
+          const [selectedBone, setSelectedBone] = useState("head");
+          const [generationProgress, setGenerationProgress] = useState(0);
+          const [isGenerating, setIsGenerating] = useState(false);
+          const [mobPrompt, setMobPrompt] = useState("");
+          const [baseType, setBaseType] = useState("Humanoid");
+          const [styleType, setStyleType] = useState("Vanilla");
+          const [searchQuery, setSearchQuery] = useState("");
+          const [selectedFilter, setSelectedFilter] = useState("All");
+          const [libraryBaseId, setLibraryBaseId] = useState(null);
+          const [textureLayers, setTextureLayers] = useState([]);
+          const [previewTextureLayerId, setPreviewTextureLayerId] = useState(null);
+          const [lastGeneration, setLastGeneration] = useState(null);
+          const [generateError, setGenerateError] = useState(null);
+          const [useLlmPlan, setUseLlmPlan] = useState(false);
+          const [expandedBones, setExpandedBones] = useState({ body: true });
+          const [visibleBones, setVisibleBones] = useState({
+            head: true,
+            chest: true,
+            abdomen: true,
+            pelvis: true,
+            left_arm: true,
+            right_arm: true,
+            left_leg: true,
+            right_leg: true,
+          });
+        
+          useEffect(() => {
+            if (!libraryBaseId) return;
+            const m = libraryItemById(libraryBaseId);
+            if (m) setBaseType(m.category);
+          }, [libraryBaseId]);
+        
+          useEffect(() => {
+            const item = libraryItemById(libraryBaseId);
+            if (!item) {
+              setTextureLayers([]);
+              setPreviewTextureLayerId(null);
+              return;
+            }
+            const baseUrl = getGallerySkinDataUrl(item);
+            if (!baseUrl) {
+              setTextureLayers([]);
+              setPreviewTextureLayerId(null);
+              return;
+            }
+            setTextureLayers([{ id: "base", label: "Base", url: baseUrl, visible: true }]);
+            setPreviewTextureLayerId("base");
+          }, [libraryBaseId]);
+        
+          const previewMobDef = useMemo(() => {
+            const item = libraryItemById(libraryBaseId);
+            const base = item
+              ? mobDefForLibraryItem(item)
+              : PREVIEW_MOBS.find((m) => m.texKey === "zombie") || PREVIEW_MOBS[0];
+            const chosen =
+              textureLayers.find((l) => l.id === previewTextureLayerId && l.visible) ||
+              [...textureLayers].reverse().find((l) => l.visible);
+            if (chosen?.texW && chosen?.texH) {
+              return { ...base, texW: chosen.texW, texH: chosen.texH };
+            }
+            return base;
+          }, [libraryBaseId, textureLayers, previewTextureLayerId]);
+        
+          const previewTextureUrl = useMemo(() => {
+            if (!textureLayers.length) return null;
+            const chosen = textureLayers.find((l) => l.id === previewTextureLayerId && l.visible);
+            if (chosen) return chosen.url;
+            for (let i = textureLayers.length - 1; i >= 0; i--) {
+              if (textureLayers[i].visible) return textureLayers[i].url;
+            }
+            return null;
+          }, [textureLayers, previewTextureLayerId]);
+        
+          const handleGenerate = useCallback(async () => {
+            if (!mobPrompt.trim()) return;
+            setIsGenerating(true);
+            setGenerationProgress(5);
+            setGenerateError(null);
+            setLastGeneration(null);
+        
+            const tick = (p) => setGenerationProgress((prev) => Math.max(prev, p));
+            const t1 = setTimeout(() => tick(25), 200);
+            const t2 = setTimeout(() => tick(45), 500);
+            const t3 = setTimeout(() => tick(65), 900);
+        
+            const body = useLlmPlan
+              ? {
+                  prompt: mobPrompt.trim(),
+                  library_id: libraryBaseId || null,
+                  use_llm_plan: true,
+                }
+              : {
+                  prompt: mobPrompt.trim(),
+                  library_id: libraryBaseId || null,
+                  ...(libraryBaseId
+                    ? {}
+                    : { archetype: "standard", palette: styleType === "Vanilla" ? "knight" : "dark_knight" }),
+                };
+        
+            try {
+              const res = await fetch(`${API_BASE}/api/generate`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              });
+              const text = await res.text();
+              if (!res.ok) {
+                throw new Error(text || res.statusText);
+              }
+              const data = JSON.parse(text);
+              tick(100);
+              const texAbs = `${API_BASE}${data.texture_url}`;
+              const layerId = `ai-${data.job_id}`;
+              setLastGeneration({
+                textureUrl: texAbs,
+                zipUrl: `${API_BASE}${data.download_zip_url}`,
+                jobId: data.job_id,
+                entityName: data.entity_name,
+                archetype: data.archetype,
+                llmNotes: data.llm_plan?.notes || null,
+              });
+              setTextureLayers((prev) => [
+                ...prev,
+                {
+                  id: layerId,
+                  label: data.entity_name || "AI output",
+                  url: texAbs,
+                  visible: true,
+                  ...(typeof data.texture_width === "number" && typeof data.texture_height === "number"
+                    ? { texW: data.texture_width, texH: data.texture_height }
+                    : {}),
+                },
+              ]);
+              setPreviewTextureLayerId(layerId);
+              setTimeout(() => setIsGenerating(false), 400);
+            } catch (e) {
+              setGenerateError(e.message || String(e));
+              setIsGenerating(false);
+              setGenerationProgress(0);
+            } finally {
+              clearTimeout(t1);
+              clearTimeout(t2);
+              clearTimeout(t3);
+            }
+          }, [mobPrompt, libraryBaseId, styleType, useLlmPlan]);
+        
+          return (
+            <div style={{ backgroundColor: colors.bgBase }} className="min-h-screen text-white font-sans">
+              {/* Navigation Bar */}
+              <nav
+                style={{ backgroundColor: colors.bgSurface, borderColor: colors.border }}
+                className="fixed top-0 left-0 right-0 h-16 border-b backdrop-blur-sm z-50 flex items-center justify-between px-8"
+              >
+                <div className="flex items-center gap-3">
+                  <div
+                    style={{ backgroundColor: colors.bgInput }}
+                    className="w-8 h-8 rounded-md flex items-center justify-center"
+                  >
+                    <Box className="w-5 h-5" style={{ color: colors.accent }} />
+                  </div>
+                  <span className="text-sm font-semibold" style={{ color: colors.textPrimary }}>
+                    Model Maker
+                  </span>
+                </div>
+        
+                <div
+                  style={{ backgroundColor: colors.bgElevated, borderColor: colors.border }}
+                  className="flex gap-1 border rounded-lg p-1"
+                >
+                  {[
+                    { id: "home", icon: Home, label: "Home" },
+                    { id: "ai", icon: Sparkles, label: "AI Create" },
+                    { id: "editor", icon: Wrench, label: "Editor" },
+                    { id: "gallery", icon: Grid3X3, label: "Gallery" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setCurrentView(tab.id)}
+                      style={{
+                        backgroundColor:
+                          currentView === tab.id ? colors.bgHover : "transparent",
+                        color:
+                          currentView === tab.id ? colors.textPrimary : colors.textSecondary,
+                      }}
+                      className="px-3 py-1.5 text-sm rounded-md transition-colors flex items-center gap-2"
+                    >
+                      <tab.icon className="w-4 h-4" />
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+        
+                <button
+                  style={{ color: colors.textSecondary }}
+                  className="w-8 h-8 rounded-md flex items-center justify-center hover:bg-zinc-800/50 transition-colors"
+                >
+                  <Settings className="w-5 h-5" />
+                </button>
+              </nav>
+        
+              {/* Main Content */}
+              <div className="pt-16 min-h-screen">
+                {currentView === "home" && (
+                  <HomeView setCurrentView={setCurrentView} setLibraryBaseId={setLibraryBaseId} />
+                )}
+                {currentView === "ai" && (
+                  <AICreateView
+                    mobPrompt={mobPrompt}
+                    setMobPrompt={setMobPrompt}
+                    baseType={baseType}
+                    setBaseType={setBaseType}
+                    styleType={styleType}
+                    setStyleType={setStyleType}
+                    onGenerate={handleGenerate}
+                    isGenerating={isGenerating}
+                    progress={generationProgress}
+                    libraryBaseId={libraryBaseId}
+                    setLibraryBaseId={setLibraryBaseId}
+                    lastGeneration={lastGeneration}
+                    generateError={generateError}
+                    apiBase={API_BASE}
+                    textureLayers={textureLayers}
+                    setTextureLayers={setTextureLayers}
+                    previewTextureLayerId={previewTextureLayerId}
+                    setPreviewTextureLayerId={setPreviewTextureLayerId}
+                    previewTextureUrl={previewTextureUrl}
+                    previewMobDef={previewMobDef}
+                    useLlmPlan={useLlmPlan}
+                    setUseLlmPlan={setUseLlmPlan}
+                  />
+                )}
+                {currentView === "editor" && (
+                  <EditorView
+                    selectedBone={selectedBone}
+                    setSelectedBone={setSelectedBone}
+                    expandedBones={expandedBones}
+                    setExpandedBones={setExpandedBones}
+                    visibleBones={visibleBones}
+                    setVisibleBones={setVisibleBones}
+                  />
+                )}
+                {currentView === "gallery" && (
+                  <GalleryView
+                    searchQuery={searchQuery}
+                    setSearchQuery={setSearchQuery}
+                    selectedFilter={selectedFilter}
+                    setSelectedFilter={setSelectedFilter}
+                    setCurrentView={setCurrentView}
+                    setLibraryBaseId={setLibraryBaseId}
+                  />
+                )}
+              </div>
+            </div>
+          );
+        }
+        
+        // Home View Component - Product Showcase
+        function HomeView({ setCurrentView, setLibraryBaseId }) {
+          const dotGridStyle = {
+            backgroundImage:
+              "radial-gradient(circle, #1a1a1e 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+          };
+        
+          const heroGlowStyle = {
+            background: "radial-gradient(ellipse at 50% 0%, rgba(99,102,241,0.08) 0%, transparent 60%)",
+          };
+        
+          return (
+            <div style={{ backgroundColor: colors.bgBase }}>
+              {/* Hero Section */}
+              <div
+                style={{
+                  ...dotGridStyle,
+                  ...heroGlowStyle,
+                  backgroundColor: colors.bgBase,
+                }}
+                className="relative h-80 flex flex-col items-center justify-center px-8 overflow-hidden"
+              >
+                <h1
+                  style={{ color: colors.textPrimary }}
+                  className="text-5xl font-light tracking-tight text-center mb-4"
+                >
+                  Model Maker
+                </h1>
+                <p
+                  style={{ color: colors.textSecondary }}
+                  className="text-lg text-center mb-8 max-w-2xl"
+                >
+                  Design Minecraft entities with AI or by hand
+                </p>
+                <div className="flex gap-4 items-center">
+                  <button
+                    onClick={() => setCurrentView("ai")}
+                    style={{ backgroundColor: colors.textPrimary, color: colors.bgBase }}
+                    className="px-6 py-2.5 rounded-lg text-sm font-medium hover:bg-white transition-colors flex items-center gap-2"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Start Creating
+                  </button>
+                  <button
+                    onClick={() => setCurrentView("editor")}
+                    style={{ borderColor: colors.borderHover, color: colors.textSecondary }}
+                    className="px-6 py-2.5 border rounded-lg text-sm font-medium hover:text-white transition-colors"
+                  >
+                    Open Editor
+                  </button>
+                </div>
+              </div>
+        
+              {/* Feature Cards - Asymmetric */}
+              <div className="px-12 py-12">
+                <div className="grid grid-cols-3 gap-6 mb-12">
+                  {/* AI Generation Card - Larger */}
+                  <div
+                    style={{
+                      backgroundColor: colors.bgElevated,
+                      borderColor: colors.border,
+                    }}
+                    className="col-span-2 border rounded-lg p-6 hover:border-emerald-900/50 transition-colors group"
+                  >
+                    <div className="flex items-start gap-4 mb-4">
+                      <div
+                        style={{ backgroundColor: colors.bgInput }}
+                        className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+                      >
+                        <Sparkles className="w-5 h-5" style={{ color: colors.accent }} />
+                      </div>
+                      <div className="flex-1">
+                        <h3 style={{ color: colors.textPrimary }} className="text-lg font-medium mb-1">
+                          AI Generation
+                        </h3>
+                        <p style={{ color: colors.textSecondary }} className="text-sm mb-4">
+                          Describe any Minecraft mob and watch AI build it from scratch — geometry, textures, and rigging all in seconds.
+                        </p>
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        backgroundColor: colors.bgInput,
+                        borderColor: colors.borderSubtle,
+                      }}
+                      className="border rounded-md p-3 bg-opacity-50"
+                    >
+                      <p
+                        style={{ color: colors.textMuted }}
+                        className="text-xs italic"
+                      >
+                        "Describe an evil evoker illager with dark robes and glowing runes..."
+                      </p>
+                    </div>
+                  </div>
+        
+                  {/* Visual Editor Card */}
+                  <div
+                    style={{
+                      backgroundColor: colors.bgElevated,
+                      borderColor: colors.border,
+                    }}
+                    className="border rounded-lg p-6 hover:border-indigo-900/50 transition-colors"
+                  >
+                    <div className="mb-4">
+                      <div
+                        style={{ backgroundColor: colors.editorBg }}
+                        className="w-full h-32 rounded-md border border-zinc-800/50 flex items-center justify-center gap-1 p-2"
+                      >
+                        {/* Blockbench-inspired layout diagram */}
+                        <div style={{ backgroundColor: colors.bgInput }} className="w-1/4 h-full rounded" />
+                        <div style={{ backgroundColor: colors.bgInput }} className="flex-1 h-full rounded" />
+                        <div style={{ backgroundColor: colors.bgInput }} className="w-1/4 h-full rounded" />
+                      </div>
+                    </div>
+                    <h3 style={{ color: colors.textPrimary }} className="text-lg font-medium mb-1">
+                      Visual Editor
+                    </h3>
+                    <p style={{ color: colors.textSecondary }} className="text-sm">
+                      Blockbench-inspired workspace with real-time 3D viewport and bone rigging.
+                    </p>
+                  </div>
+                </div>
+        
+                {/* Vanilla base models — same assets as base_models/ + MCP archetypes */}
+                <div className="mb-12">
+                  <div className="flex items-center justify-between mb-4">
+                    <p
+                      style={{ color: colors.textMuted }}
+                      className="text-xs uppercase tracking-widest font-medium"
+                    >
+                      Vanilla base models
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentView("gallery")}
+                      style={{ color: colors.textMuted }}
+                      className="text-xs hover:text-white transition-colors"
+                    >
+                      View in gallery
+                    </button>
+                  </div>
+                  <p style={{ color: colors.textSecondary }} className="text-sm mb-4 max-w-3xl">
+                    Start from official proportions and UVs. In AI Create, each base loads MCP hints and paths under{" "}
+                    <code className="text-zinc-400">base_models/&lt;id&gt;/</code>.
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    {VANILLA_BASE_MODELS.map((model) => (
+                      <button
+                        key={model.id}
+                        type="button"
+                        onClick={() => {
+                          setLibraryBaseId(model.id);
+                          setCurrentView("ai");
+                        }}
+                        style={{
+                          backgroundColor: colors.bgInput,
+                          borderColor: colors.borderSubtle,
+                        }}
+                        className="border rounded-lg p-3 flex items-center gap-3 hover:border-emerald-900/40 transition-colors text-left"
+                      >
+                        <GallerySkinPreview
+                          item={{ ...model, kind: "vanilla" }}
+                          className="w-12 h-12 rounded-md flex-shrink-0 flex items-center justify-center overflow-hidden"
+                          imgClassName="h-11 w-11"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p style={{ color: colors.textPrimary }} className="text-sm font-medium truncate">
+                            {model.name}
+                          </p>
+                          <p style={{ color: colors.textMuted }} className="text-xs truncate">
+                            {model.type} · {model.bones} bones · MCP: {model.archetype}
+                          </p>
+                        </div>
+                        <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: colors.textMuted }} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+        
+                {/* Gallery concept starters — pipeline archetype-backed remix bases */}
+                <div className="mb-12">
+                  <div className="flex items-center justify-between mb-4">
+                    <p
+                      style={{ color: colors.textMuted }}
+                      className="text-xs uppercase tracking-widest font-medium"
+                    >
+                      Gallery library (remix starters)
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setCurrentView("gallery")}
+                      style={{ color: colors.textMuted }}
+                      className="text-xs hover:text-white transition-colors"
+                    >
+                      Browse all
+                    </button>
+                  </div>
+                  <p style={{ color: colors.textSecondary }} className="text-sm mb-4 max-w-3xl">
+                    Each concept maps to a real MCP archetype and palette. Pick one in AI Create to remix with your prompt.
+                  </p>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    {LIBRARY_CONCEPTS.slice(0, 4).map((model) => {
+                      const Sil = SILHOUETTE_BY_KEY[model.silhouette_key] || EvokerSilhouette;
+                      return (
+                      <button
+                        key={model.id}
+                        type="button"
+                        onClick={() => {
+                          setLibraryBaseId(model.id);
+                          setCurrentView("ai");
+                        }}
+                        style={{
+                          backgroundColor: colors.bgInput,
+                          borderColor: colors.borderSubtle,
+                        }}
+                        className="border rounded-lg p-3 flex items-center gap-3 hover:border-indigo-900/40 transition-colors text-left h-20"
+                      >
+                        <GallerySkinPreview
+                          item={{ ...model, kind: "concept", Silhouette: Sil }}
+                          className="w-12 h-12 rounded-md flex-shrink-0 flex items-center justify-center overflow-hidden"
+                          imgClassName="h-11 w-11"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p style={{ color: colors.textPrimary }} className="text-sm font-medium truncate">
+                            {model.name}
+                          </p>
+                          <p style={{ color: colors.textMuted }} className="text-xs truncate">
+                            {model.category} · {model.archetype}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                    })}
+                  </div>
+                </div>
+        
+                {/* Stats Row */}
+                <div className="flex gap-8 items-center justify-start">
+                  {[
+                    { num: "6", label: "Vanilla bases" },
+                    { num: "15", label: "Gallery entries" },
+                    { num: "8+", label: "MCP archetypes" },
+                  ].map((stat, idx) => (
+                    <div key={idx} className="flex items-baseline gap-2">
+                      <p
+                        style={{ color: colors.textPrimary }}
+                        className="text-2xl font-light"
+                      >
+                        {stat.num}
+                      </p>
+                      <p
+                        style={{ color: colors.textMuted }}
+                        className="text-xs uppercase tracking-widest"
+                      >
+                        {stat.label}
+                      </p>
+                      {idx < 2 && <div style={{ backgroundColor: colors.borderSubtle }} className="w-px h-6 ml-2" />}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        }
+        
+        // AI Create View Component
+        function AICreateView({
+          mobPrompt,
+          setMobPrompt,
+          baseType,
+          setBaseType,
+          styleType,
+          setStyleType,
+          onGenerate,
+          isGenerating,
+          progress,
+          libraryBaseId,
+          setLibraryBaseId,
+          lastGeneration,
+          generateError,
+          apiBase,
+          textureLayers,
+          setTextureLayers,
+          previewTextureLayerId,
+          setPreviewTextureLayerId,
+          previewTextureUrl,
+          previewMobDef,
+          useLlmPlan,
+          setUseLlmPlan,
+        }) {
+          const [copiedHint, setCopiedHint] = useState(false);
+          const libraryItem = libraryItemById(libraryBaseId);
+          const mcpSnippet = libraryItem
+            ? libraryItem.kind === "vanilla"
+              ? `Call mm_list_archetypes (detail=true), then mm_generate_mob with archetype="${libraryItem.archetype}" and palette="${libraryItem.palette}" (or your custom theme after reviewing UVs).
+        
+        Reference files in the ModelMaker repo:
+        - base_models/${libraryItem.id}/geometry.geo.json
+        - base_models/${libraryItem.id}/texture.png
+        
+        Remix seed: ${libraryItem.remixHint || "(official vanilla proportions)"}
+        
+        Preserve UV layout when editing; extend cubes/bones from this skeleton.`
+              : `Library concept: "${libraryItem.name}" → use mm_generate_mob with archetype="${libraryItem.archetype}" and palette="${libraryItem.palette}".
+        
+        There is no separate base_models folder for this card — start from the archetype UV layout and the remix seed below.
+        
+        Remix seed: ${libraryItem.remixHint}
+        
+        User prompt to blend: ${mobPrompt.trim() || "(your description here)"}`
+            : `No library base selected. Use mm_generate_mob with archetype="standard" and palette="knight" (or mm_list_archetypes for options), then iterate with your prompt:\n\n${mobPrompt.trim() || "(your description here)"}`;
+        
+          const copyMcpSnippet = () => {
+            if (!mcpSnippet) return;
+            void navigator.clipboard.writeText(mcpSnippet);
+            setCopiedHint(true);
+            setTimeout(() => setCopiedHint(false), 1600);
+          };
+        
+          const steps = [
+            { label: "Researching reference", complete: progress > 25 },
+            { label: "Building geometry", complete: progress > 50 },
+            { label: "Painting texture", complete: progress > 75 },
+            { label: "Rigging bones", complete: progress > 90 },
+          ];
+        
+          const aiGlowStyle = {
+            background: "radial-gradient(ellipse at 50% 30%, rgba(16,185,129,0.06) 0%, transparent 50%)",
+          };
+        
+          const dotGridStyle = {
+            backgroundImage:
+              "radial-gradient(circle, #161d26 1px, transparent 1px)",
+            backgroundSize: "32px 32px",
+          };
+        
+          return (
+            <div className="flex h-[calc(100vh-4rem)]">
+              {/* Left Panel - Command Palette Style */}
+              <div
+                style={{
+                  backgroundColor: colors.bgSurface,
+                  borderColor: colors.border,
+                }}
+                className="w-96 border-r p-8 overflow-y-auto flex flex-col"
+              >
+                <p
+                  style={{ color: colors.textMuted }}
+                  className="text-[10px] uppercase tracking-widest font-medium mb-6"
+                >
+                  AI Generation
+                </p>
+        
+                {/* Prompt Input with Icon */}
+                <div className="mb-6 relative flex-1">
+                  <Sparkles
+                    className="absolute top-4 left-4 w-4 h-4"
+                    style={{ color: colors.textMuted }}
+                  />
+                  <textarea
+                    value={mobPrompt}
+                    onChange={(e) => setMobPrompt(e.target.value)}
+                    placeholder="Describe an evil evoker illager with dark robes..."
+                    style={{
+                      backgroundColor: colors.bgInput,
+                      borderColor: colors.borderSubtle,
+                      color: colors.textPrimary,
+                    }}
+                    className="w-full h-32 border rounded-lg pl-10 pr-4 py-3 text-sm resize-none focus:outline-none focus:border-zinc-500 transition-colors placeholder:text-zinc-600"
+                  />
+                </div>
+        
+                <div className="mb-6">
+                  <label style={{ color: colors.textMuted }} className="block text-xs mb-2">
+                    Base from library (vanilla or gallery concept)
+                  </label>
+                  <select
+                    value={libraryBaseId ?? ""}
+                    onChange={(e) => setLibraryBaseId(e.target.value || null)}
+                    style={{
+                      backgroundColor: colors.bgInput,
+                      borderColor: colors.borderSubtle,
+                      color: colors.textPrimary,
+                    }}
+                    className="w-full border rounded-md px-2 py-1.5 text-xs focus:outline-none focus:border-zinc-500 transition-colors"
+                  >
+                    <option value="">None — standard humanoid (API: standard + palette)</option>
+                    <optgroup label="Vanilla bases (base_models/)">
+                      {MODEL_LIBRARY.filter((m) => m.kind === "vanilla").map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name} · {m.archetype}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Gallery concepts (remix starters)">
+                      {MODEL_LIBRARY.filter((m) => m.kind === "concept").map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name} · {m.archetype}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                  <p style={{ color: colors.textMuted }} className="text-[10px] mt-1.5">
+                    API: <code className="text-zinc-500">{apiBase}</code> — run{" "}
+                    <code className="text-zinc-500">uvicorn model_maker_api:app --port 8788</code>
+                  </p>
+                </div>
+        
+                {mcpSnippet ? (
+                  <div className="mb-6">
+                    <div className="flex items-center justify-between mb-2">
+                      <label style={{ color: colors.textMuted }} className="block text-xs">
+                        For the AI / MCP
+                      </label>
+                      <button
+                        type="button"
+                        onClick={copyMcpSnippet}
+                        style={{ color: copiedHint ? colors.accent : colors.textMuted }}
+                        className="text-[10px] uppercase tracking-wide hover:text-white transition-colors"
+                      >
+                        {copiedHint ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                    <pre
+                      style={{
+                        backgroundColor: colors.bgInput,
+                        borderColor: colors.borderSubtle,
+                        color: colors.textSecondary,
+                      }}
+                      className="border rounded-md p-3 text-[10px] leading-relaxed whitespace-pre-wrap font-mono overflow-x-auto max-h-40 overflow-y-auto"
+                    >
+                      {mcpSnippet}
+                    </pre>
+                  </div>
+                ) : null}
+        
+                {generateError && (
+                  <div
+                    style={{ backgroundColor: colors.bgInput, borderColor: "#7f1d1d", color: "#fca5a5" }}
+                    className="border rounded-md p-3 text-xs mb-4"
+                  >
+                    {generateError}
+                  </div>
+                )}
+        
+                <div style={{ borderColor: colors.borderSubtle }} className="border-t my-5" />
+        
+                {/* Parameters Section */}
+                <div className="mb-6">
+                  <p
+                    style={{ color: colors.textMuted }}
+                    className="text-[10px] uppercase tracking-widest font-medium mb-4"
+                  >
+                    Parameters
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 mb-4">
+                    <div>
+                      <label style={{ color: colors.textMuted }} className="block text-xs mb-2">
+                        Base Type
+                      </label>
+                      <select
+                        value={baseType}
+                        onChange={(e) => setBaseType(e.target.value)}
+                        style={{
+                          backgroundColor: colors.bgInput,
+                          borderColor: colors.borderSubtle,
+                          color: colors.textPrimary,
+                        }}
+                        className="w-full border rounded-md px-2 py-1.5 text-xs focus:outline-none focus:border-zinc-500 transition-colors"
+                      >
+                        {["Humanoid", "Quadruped", "Flying", "Custom"].map((type) => (
+                          <option key={type} value={type}>
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ color: colors.textMuted }} className="block text-xs mb-2">
+                        Art Style
+                      </label>
+                      <select
+                        value={styleType}
+                        onChange={(e) => setStyleType(e.target.value)}
+                        style={{
+                          backgroundColor: colors.bgInput,
+                          borderColor: colors.borderSubtle,
+                          color: colors.textPrimary,
+                        }}
+                        className="w-full border rounded-md px-2 py-1.5 text-xs focus:outline-none focus:border-zinc-500 transition-colors"
+                      >
+                        {["Vanilla", "Stylized", "Realistic", "Cartoon"].map((style) => (
+                          <option key={style} value={style}>
+                            {style}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+        
+                  {/* Toggle Switches */}
+                  <div className="space-y-2">
+                    {["Rigged bones", "Animated", "Textured"].map((option) => (
+                      <div key={option} className="flex items-center gap-2">
+                        <div
+                          style={{ backgroundColor: colors.bgInput }}
+                          className="w-8 h-4 rounded-sm cursor-pointer flex items-center p-0.5 hover:bg-zinc-700 transition-colors"
+                        >
+                          <div style={{ backgroundColor: colors.accent }} className="w-3 h-3 rounded-sm ml-auto" />
+                        </div>
+                        <label style={{ color: colors.textSecondary }} className="text-sm cursor-pointer">
+                          {option}
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+        
+                <div style={{ borderColor: colors.borderSubtle }} className="border-t my-5" />
+        
+                <label className="flex items-start gap-2 mb-4 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={useLlmPlan}
+                    onChange={(e) => setUseLlmPlan(e.target.checked)}
+                    className="mt-1 rounded border-zinc-600"
+                  />
+                  <span>
+                    <span style={{ color: colors.textSecondary }} className="text-sm block">
+                      Plan with LLM (OpenRouter)
+                    </span>
+                    <span style={{ color: colors.textMuted }} className="text-[10px] block mt-0.5">
+                      Sends your prompt to the API; server picks archetype, palette, name, and optional RGB
+                      tweaks, then runs the procedural painters. Requires API key on the server. With a gallery
+                      base selected, geometry stays fixed — only styling and naming are planned.
+                    </span>
+                  </span>
+                </label>
+        
+                {/* Generate Button */}
+                <button
+                  onClick={onGenerate}
+                  disabled={isGenerating || !mobPrompt.trim()}
+                  style={{
+                    backgroundColor: !isGenerating && mobPrompt.trim() ? colors.textPrimary : colors.bgInput,
+                    color: !isGenerating && mobPrompt.trim() ? colors.bgBase : colors.textMuted,
+                  }}
+                  className="w-full rounded-lg px-4 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  {isGenerating ? "Generating..." : "Generate"}
+                </button>
+        
+                {/* Progress Section */}
+                {isGenerating && (
+                  <div className="mt-6">
+                    <div
+                      style={{ backgroundColor: colors.bgInput }}
+                      className="w-full h-0.5 rounded-full overflow-hidden mb-4"
+                    >
+                      <div
+                        style={{
+                          width: `${progress}%`,
+                          backgroundColor: colors.accent,
+                        }}
+                        className="h-full transition-all duration-300"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      {steps.map((step, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <div
+                            style={{
+                              backgroundColor: step.complete ? colors.accent : colors.bgInput,
+                            }}
+                            className="w-2 h-2 rounded-full"
+                          />
+                          <p
+                            style={{
+                              color: step.complete ? colors.accent : colors.textMuted,
+                            }}
+                            className="text-xs"
+                          >
+                            {step.label}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+        
+              {/* Center 3D + right 2D layer stack */}
+              <div
+                style={{
+                  backgroundColor: colors.editorBg,
+                  ...dotGridStyle,
+                  ...aiGlowStyle,
+                }}
+                className="flex-1 flex min-w-0 min-h-0 overflow-hidden"
+              >
+                <div className="flex-1 flex flex-col min-w-0 min-h-0 relative">
+                  {lastGeneration ? (
+                    <div
+                      className="shrink-0 flex flex-wrap items-center gap-3 px-4 py-2 border-b"
+                      style={{ borderColor: colors.borderSubtle, backgroundColor: colors.bgSurface }}
+                    >
+                      <p style={{ color: colors.textSecondary }} className="text-xs">
+                        Last:{" "}
+                        <span style={{ color: colors.accent }}>{lastGeneration.entityName}</span> ·{" "}
+                        {lastGeneration.archetype}
+                      </p>
+                      <a
+                        href={lastGeneration.zipUrl}
+                        download
+                        style={{ color: colors.accent }}
+                        className="text-xs underline hover:text-white"
+                      >
+                        Download .zip
+                      </a>
+                      {lastGeneration.llmNotes ? (
+                        <p style={{ color: colors.textMuted }} className="text-[10px] w-full basis-full">
+                          LLM plan: {lastGeneration.llmNotes}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  <div className="flex-1 flex flex-col min-h-0 relative">
+                    {previewMobDef && previewTextureUrl ? (
+                      <AICreateLibraryMobPreview
+                        mobDef={previewMobDef}
+                        textureUrl={previewTextureUrl}
+                        isGenerating={isGenerating}
+                      />
+                    ) : (
+                      <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                        <div className="flex items-center justify-center gap-2 mb-4 opacity-60">
+                          <div style={{ backgroundColor: colors.textMuted }} className="w-8 h-0.5" />
+                          <div style={{ backgroundColor: colors.textMuted }} className="w-0.5 h-8" />
+                          <div style={{ backgroundColor: colors.textMuted }} className="w-8 h-0.5" />
+                        </div>
+                        <p style={{ color: colors.textMuted }} className="text-xs max-w-sm">
+                          {libraryItem
+                            ? "Loading base texture…"
+                            : "Choose a vanilla or gallery base, or run Generate — the 3D rig matches the archetype (zombie mesh when no base is selected)."}
+                        </p>
+                        {isGenerating ? (
+                          <p style={{ color: colors.textMuted }} className="text-sm mt-4">
+                            Running pipeline (geo, texture, Java)…
+                          </p>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                  <p
+                    style={{ color: colors.textMuted }}
+                    className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] pointer-events-none"
+                  >
+                    Drag to orbit · scroll to zoom · layer marked “3D” drives the preview
+                  </p>
+                </div>
+                <TextureLayersPanel
+                  layers={textureLayers}
+                  setLayers={setTextureLayers}
+                  texW={previewMobDef?.texW ?? 64}
+                  texH={previewMobDef?.texH ?? 64}
+                  previewLayerId={previewTextureLayerId}
+                  setPreviewLayerId={setPreviewTextureLayerId}
+                />
+              </div>
+            </div>
+          );
+        }
+        
+        // Editor View Component
+        function EditorView({ selectedBone, setSelectedBone, expandedBones, setExpandedBones, visibleBones, setVisibleBones }) {
+          const boneStructure = {
+            body: ["head", "chest", "abdomen", "pelvis"],
+            limbs: ["left_arm", "right_arm", "left_leg", "right_leg"],
+            details: ["left_hand", "right_hand", "left_foot", "right_foot"],
+          };
+        
+          const toggleBone = (group) => {
+            setExpandedBones((prev) => ({
+              ...prev,
+              [group]: !prev[group],
+            }));
+          };
+        
+          const toggleVisibility = (bone, e) => {
+            e.stopPropagation();
+            setVisibleBones((prev) => ({
+              ...prev,
+              [bone]: !prev[bone],
+            }));
+          };
+        
+          const textureCanvasRef = useRef(null);
+        
+          useEffect(() => {
+            const canvas = textureCanvasRef.current;
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            const size = 128;
+            canvas.width = size;
+            canvas.height = size;
+            const px = size / 16;
+        
+            // Dark background
+            ctx.fillStyle = "#111113";
+            ctx.fillRect(0, 0, size, size);
+        
+            // Grid lines
+            ctx.strokeStyle = "#1e1e22";
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= 16; i++) {
+              ctx.beginPath();
+              ctx.moveTo(i * px, 0);
+              ctx.lineTo(i * px, size);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.moveTo(0, i * px);
+              ctx.lineTo(size, i * px);
+              ctx.stroke();
+            }
+        
+            // Sample painted pixels
+            const paintPixel = (x, y, color) => {
+              ctx.fillStyle = color;
+              ctx.fillRect(x * px + 0.5, y * px + 0.5, px - 1, px - 1);
+            };
+            for (let x = 2; x < 5; x++) for (let y = 2; y < 5; y++) paintPixel(x, y, "#8B7355");
+            for (let x = 6; x < 10; x++) for (let y = 6; y < 10; y++) paintPixel(x, y, "#2d1f4e");
+          }, []);
+        
+          return (
+            <div className="flex h-[calc(100vh-4rem)]">
+              {/* Left Sidebar - Bones / Outliner */}
+              <div
+                style={{
+                  backgroundColor: colors.bgSurface,
+                  borderColor: colors.border,
+                }}
+                className="w-56 border-r flex flex-col"
+              >
+                {/* Mode Tabs */}
+                <div
+                  style={{ borderColor: colors.borderSubtle }}
+                  className="border-b px-4 pt-4 pb-3 flex gap-1"
+                >
+                  {["Edit", "Paint", "Animate"].map((mode) => (
+                    <button
+                      key={mode}
+                      style={{
+                        backgroundColor: mode === "Edit" ? colors.bgInput : "transparent",
+                        color: mode === "Edit" ? colors.textPrimary : colors.textSecondary,
+                      }}
+                      className="text-xs px-2 py-1 rounded-sm hover:text-white transition-colors"
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+        
+                <div className="overflow-y-auto flex-1 p-4">
+                  <p
+                    style={{ color: colors.textMuted }}
+                    className="text-[10px] uppercase tracking-widest font-medium mb-3"
+                  >
+                    Outliner
+                  </p>
+        
+                  <input
+                    type="text"
+                    placeholder="—"
+                    style={{
+                      backgroundColor: colors.bgInput,
+                      borderColor: colors.borderSubtle,
+                      color: colors.textPrimary,
+                    }}
+                    className="w-full border rounded-md px-2 py-1 text-xs mb-4 focus:outline-none focus:border-zinc-500 transition-colors placeholder:text-zinc-600"
+                  />
+        
+                  <div className="space-y-0.5">
+                    {Object.entries(boneStructure).map(([group, bones]) => (
+                      <div key={group}>
+                        <button
+                          onClick={() => toggleBone(group)}
+                          style={{
+                            color: expandedBones[group] ? colors.textPrimary : colors.textSecondary,
+                          }}
+                          className="w-full flex items-center gap-1.5 px-2 py-1 text-xs hover:bg-zinc-800/30 rounded-sm transition-colors"
+                        >
+                          {expandedBones[group] ? (
+                            <ChevronDown className="w-3 h-3" />
+                          ) : (
+                            <ChevronRight className="w-3 h-3" />
+                          )}
+                          <span className="font-medium">{group}</span>
+                        </button>
+                        {expandedBones[group] && (
+                          <div className="ml-4 space-y-0.5">
+                            {bones.map((bone) => (
+                              <button
+                                key={bone}
+                                onClick={() => setSelectedBone(bone)}
+                                style={{
+                                  backgroundColor:
+                                    selectedBone === bone ? colors.bgInput : "transparent",
+                                  color:
+                                    selectedBone === bone ? colors.accent : colors.textSecondary,
+                                }}
+                                className="w-full text-left px-2 py-1 text-xs rounded-sm flex items-center justify-between hover:text-white transition-colors"
+                              >
+                                <span className="flex items-center gap-1">
+                                  <div
+                                    className="w-1.5 h-1.5 rounded-full"
+                                    style={{
+                                      backgroundColor:
+                                        selectedBone === bone ? colors.accent : colors.borderSubtle,
+                                    }}
+                                  />
+                                  {bone.replace(/_/g, " ")}
+                                </span>
+                                <button
+                                  onClick={(e) => toggleVisibility(bone, e)}
+                                  className="p-0.5 hover:bg-zinc-700/50 rounded"
+                                >
+                                  {visibleBones[bone] ? (
+                                    <Eye className="w-3 h-3" />
+                                  ) : (
+                                    <EyeOff className="w-3 h-3" />
+                                  )}
+                                </button>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+        
+                  {/* Properties Section */}
+                  <div
+                    style={{ borderColor: colors.borderSubtle }}
+                    className="border-t mt-4 pt-4"
+                  >
+                    <p
+                      style={{ color: colors.textMuted }}
+                      className="text-[10px] uppercase tracking-widest font-medium mb-3"
+                    >
+                      Properties
+                    </p>
+                    <div className="space-y-2 text-[10px]">
+                      {["Position", "Rotation", "Scale"].map((prop) => (
+                        <div key={prop}>
+                          <p style={{ color: colors.textMuted }} className="mb-1">
+                            {prop}
+                          </p>
+                          <div className="grid grid-cols-3 gap-1">
+                            {["X", "Y", "Z"].map((axis) => (
+                              <div
+                                key={axis}
+                                style={{
+                                  backgroundColor: colors.bgInput,
+                                  borderColor: colors.borderSubtle,
+                                }}
+                                className="border rounded px-1 py-0.5 relative group"
+                              >
+                                <input
+                                  type="number"
+                                  placeholder="0"
+                                  style={{ color: colors.textPrimary }}
+                                  className="w-full bg-transparent text-xs focus:outline-none placeholder:text-zinc-700"
+                                />
+                                <span
+                                  style={{ color: axis === "X" ? "#ef5350" : axis === "Y" ? "#66bb6a" : "#42a5f5" }}
+                                  className="absolute right-1 top-0.5 text-[8px] opacity-40 group-hover:opacity-100"
+                                >
+                                  {axis}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+        
+              {/* Center - 3D Viewport */}
+              <div style={{ backgroundColor: colors.editorBg }} className="flex-1 relative">
+                <ThreeViewport />
+                <div className="absolute top-4 right-4 flex gap-1">
+                  {[
+                    { icon: Grid3X3, label: "Grid" },
+                    { icon: Box, label: "Wireframe" },
+                    { icon: Wrench, label: "Axes" },
+                  ].map((tool, idx) => (
+                    <button
+                      key={idx}
+                      style={{ color: colors.textMuted }}
+                      className="w-7 h-7 rounded-md hover:bg-zinc-800/50 flex items-center justify-center transition-colors"
+                    >
+                      <tool.icon className="w-4 h-4" />
+                    </button>
+                  ))}
+                </div>
+                <div
+                  style={{ color: colors.textMuted }}
+                  className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px]"
+                >
+                  LMB orbit · scroll zoom · RMB pan
+                </div>
+              </div>
+        
+              {/* Right Sidebar - Texture & Properties */}
+              <div
+                style={{
+                  backgroundColor: colors.bgSurface,
+                  borderColor: colors.border,
+                }}
+                className="w-64 border-l flex flex-col"
+              >
+                <div className="overflow-y-auto flex-1 p-4 space-y-5">
+                  {/* Texture Canvas */}
+                  <div>
+                    <p
+                      style={{ color: colors.textMuted }}
+                      className="text-[10px] uppercase tracking-widest font-medium mb-3"
+                    >
+                      Texture
+                    </p>
+                    <canvas
+                      ref={textureCanvasRef}
+                      style={{
+                        backgroundColor: colors.bgInput,
+                        imageRendering: "pixelated",
+                      }}
+                      className="w-full border border-zinc-800 rounded-lg"
+                    />
+                  </div>
+        
+                  {/* Color Palette */}
+                  <div>
+                    <p
+                      style={{ color: colors.textMuted }}
+                      className="text-[10px] uppercase tracking-widest font-medium mb-2"
+                    >
+                      Palette
+                    </p>
+                    <div className="flex gap-1 flex-wrap">
+                      {[
+                        "#8B7355",
+                        "#2d1f4e",
+                        "#7a6545",
+                        "#3d3d3d",
+                        "#5eead4",
+                        "#fafafa",
+                        "#ef4444",
+                        "#000000",
+                      ].map((color, idx) => (
+                        <button
+                          key={idx}
+                          style={{ backgroundColor: color }}
+                          className="w-5 h-5 rounded-sm border border-zinc-700 hover:ring-1 hover:ring-zinc-400 hover:ring-offset-1 hover:ring-offset-zinc-900 transition-all"
+                        />
+                      ))}
+                    </div>
+                  </div>
+        
+                  {/* Selected Cube */}
+                  <div>
+                    <p
+                      style={{ color: colors.textMuted }}
+                      className="text-[10px] uppercase tracking-widest font-medium mb-3"
+                    >
+                      Selected Cube
+                    </p>
+                    <div className="space-y-2 text-[10px]">
+                      {["Origin", "Size", "UV"].map((label) => (
+                        <div key={label}>
+                          <p style={{ color: colors.textMuted }} className="mb-1">
+                            {label}
+                          </p>
+                          <div className="grid grid-cols-3 gap-1">
+                            {[0, 1, 2].map((i) => (
+                              <input
+                                key={i}
+                                type="number"
+                                placeholder="—"
+                                style={{
+                                  backgroundColor: colors.bgInput,
+                                  borderColor: colors.borderSubtle,
+                                  color: colors.textPrimary,
+                                }}
+                                className="border rounded px-2 py-1 text-xs focus:outline-none focus:border-zinc-500 transition-colors placeholder:text-zinc-600"
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+        
+                  {/* Bone Info */}
+                  <div>
+                    <p
+                      style={{ color: colors.textMuted }}
+                      className="text-[10px] uppercase tracking-widest font-medium mb-3"
+                    >
+                      Bone Info
+                    </p>
+                    <div className="space-y-1 text-xs">
+                      <div>
+                        <p style={{ color: colors.textMuted }}>Name</p>
+                        <p style={{ color: colors.textPrimary }}>{selectedBone}</p>
+                      </div>
+                      <div>
+                        <p style={{ color: colors.textMuted }}>Cubes</p>
+                        <p style={{ color: colors.textPrimary }}>3</p>
+                      </div>
+                      <div>
+                        <p style={{ color: colors.textMuted }}>Parent</p>
+                        <p style={{ color: colors.textPrimary }}>body</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+        
+              {/* Bottom Floating Toolbar */}
+              <div
+                style={{
+                  backgroundColor: colors.bgElevated,
+                  borderColor: colors.border,
+                }}
+                className="fixed bottom-4 left-1/2 -translate-x-1/2 border rounded-lg px-1.5 py-1 flex items-center gap-0.5 z-40"
+              >
+                {[MousePointer, Move, RotateCw, Maximize, Paintbrush, Eraser].map((Icon, idx) => (
+                  <button
+                    key={idx}
+                    style={{ color: colors.textSecondary }}
+                    className="w-7 h-7 rounded-md hover:text-white hover:bg-zinc-800 transition-colors flex items-center justify-center"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </button>
+                ))}
+        
+                <div style={{ backgroundColor: colors.border }} className="w-px h-4 mx-0.5" />
+        
+                {[Undo, Redo].map((Icon, idx) => (
+                  <button
+                    key={idx}
+                    style={{ color: colors.textSecondary }}
+                    className="w-7 h-7 rounded-md hover:text-white hover:bg-zinc-800 transition-colors flex items-center justify-center"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </button>
+                ))}
+        
+                <div style={{ backgroundColor: colors.border }} className="w-px h-4 mx-0.5" />
+        
+                <button
+                  style={{
+                    backgroundColor: colors.textPrimary,
+                    color: colors.bgBase,
+                  }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors hover:bg-white"
+                >
+                  <Download className="w-4 h-4" />
+                  Export Sheet
+                </button>
+              </div>
+            </div>
+          );
+        }
+        
+        // Three.js Viewport Component
+        function ThreeViewport() {
+          const containerRef = useRef(null);
+          const rendererRef = useRef(null);
+          const sceneRef = useRef(null);
+          const cameraRef = useRef(null);
+          const modelRef = useRef(null);
+          const mouseDownRef = useRef(false);
+          const mouseXRef = useRef(0);
+          const mouseYRef = useRef(0);
+          const rotationXRef = useRef(0);
+          const rotationYRef = useRef(0);
+        
+          useEffect(() => {
+            if (!containerRef.current) return;
+        
+            // Scene
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(colors.editorBg);
+            sceneRef.current = scene;
+        
+            // Camera
+            const width = containerRef.current.clientWidth;
+            const height = containerRef.current.clientHeight;
+            const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
+            camera.position.set(0, 1, 2.5);
+            camera.lookAt(0, 1, 0);
+            cameraRef.current = camera;
+        
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            containerRef.current.appendChild(renderer.domElement);
+            rendererRef.current = renderer;
+        
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7);
+            scene.add(directionalLight);
+            const bottomLight = new THREE.DirectionalLight(0xffffff, 0.2);
+            bottomLight.position.set(0, -5, 0);
+            scene.add(bottomLight);
+        
+            // Grid helper
+            const gridHelper = new THREE.GridHelper(10, 10, colors.gridMajor, colors.gridMinor);
+            gridHelper.position.y = -0.5;
+            scene.add(gridHelper);
+        
+            // Create humanoid model
+            const model = new THREE.Group();
+        
+            const createCube = (width, height, depth, x, y, z, color) => {
+              const geometry = new THREE.BoxGeometry(width, height, depth);
+              const material = new THREE.MeshLambertMaterial({ color });
+              const mesh = new THREE.Mesh(geometry, material);
+              mesh.position.set(x, y, z);
+              return mesh;
+            };
+        
+            const head = createCube(0.5, 0.625, 0.5, 0, 2.2, 0, 0x8b7355);
+            const body = createCube(0.5, 0.75, 0.375, 0, 1.25, 0, 0x2d1f4e);
+            const leftArm = createCube(0.25, 0.75, 0.25, -0.5, 1.25, 0, 0x8b7355);
+            const rightArm = createCube(0.25, 0.75, 0.25, 0.5, 1.25, 0, 0x8b7355);
+            const leftLeg = createCube(0.25, 0.75, 0.25, -0.2, 0.25, 0, 0x555555);
+            const rightLeg = createCube(0.25, 0.75, 0.25, 0.2, 0.25, 0, 0x555555);
+        
+            model.add(head, body, leftArm, rightArm, leftLeg, rightLeg);
+            scene.add(model);
+            modelRef.current = model;
+        
+            // Mouse controls
+            const onMouseDown = (e) => {
+              mouseDownRef.current = true;
+              mouseXRef.current = e.clientX;
+              mouseYRef.current = e.clientY;
+            };
+        
+            const onMouseMove = (e) => {
+              if (!mouseDownRef.current) return;
+              const deltaX = e.clientX - mouseXRef.current;
+              const deltaY = e.clientY - mouseYRef.current;
+              rotationYRef.current += deltaX * 0.005;
+              rotationXRef.current += deltaY * 0.005;
+              mouseXRef.current = e.clientX;
+              mouseYRef.current = e.clientY;
+            };
+        
+            const onMouseUp = () => {
+              mouseDownRef.current = false;
+            };
+        
+            const onWheel = (e) => {
+              e.preventDefault();
+              const zoom = e.deltaY > 0 ? 0.1 : -0.1;
+              camera.position.z += zoom;
+            };
+        
+            renderer.domElement.addEventListener("mousedown", onMouseDown);
+            renderer.domElement.addEventListener("mousemove", onMouseMove);
+            renderer.domElement.addEventListener("mouseup", onMouseUp);
+            renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
+        
+            // Animation loop
+            const animate = () => {
+              requestAnimationFrame(animate);
+              model.rotation.x = rotationXRef.current;
+              model.rotation.y = rotationYRef.current;
+              renderer.render(scene, camera);
+            };
+        
+            animate();
+        
+            // Cleanup
+            return () => {
+              renderer.domElement.removeEventListener("mousedown", onMouseDown);
+              renderer.domElement.removeEventListener("mousemove", onMouseMove);
+              renderer.domElement.removeEventListener("mouseup", onMouseUp);
+              renderer.domElement.removeEventListener("wheel", onWheel);
+              if (containerRef.current && renderer.domElement.parentNode === containerRef.current) {
+                containerRef.current.removeChild(renderer.domElement);
+              }
+              renderer.dispose();
+            };
+          }, []);
+        
+          return <div ref={containerRef} className="w-full h-full" />;
+        }
+        
+        // Gallery View Component
+        function GalleryView({
+          searchQuery,
+          setSearchQuery,
+          selectedFilter,
+          setSelectedFilter,
+          setCurrentView,
+          setLibraryBaseId,
+        }) {
+          const filters = ["All", "Bases", "Concepts", "Humanoid", "Quadruped", "Flying"];
+          const mobData = MODEL_LIBRARY;
+        
+          const q = searchQuery.toLowerCase();
+          const filtered = mobData.filter((mob) => {
+            if (!mob.name.toLowerCase().includes(q)) return false;
+            if (selectedFilter === "All") return true;
+            if (selectedFilter === "Bases") return mob.kind === "vanilla";
+            if (selectedFilter === "Concepts") return mob.kind === "concept";
+            return mob.category === selectedFilter;
+          });
+        
+          return (
+            <div style={{ backgroundColor: colors.bgBase }} className="px-12 py-8">
+              {/* Header */}
+              <div className="mb-8">
+                <p
+                  style={{ color: colors.textMuted }}
+                  className="text-xs uppercase tracking-widest font-medium mb-2"
+                >
+                  Model Library
+                </p>
+                <h1 style={{ color: colors.textPrimary }} className="text-3xl font-light tracking-tight mb-2">
+                  {filtered.length} entities
+                </h1>
+              </div>
+        
+              {/* Search Bar */}
+              <div className="relative mb-6">
+                <Search
+                  className="absolute left-3 top-2.5 w-4 h-4"
+                  style={{ color: colors.textMuted }}
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="—"
+                  style={{
+                    backgroundColor: colors.bgInput,
+                    borderColor: colors.borderSubtle,
+                    color: colors.textPrimary,
+                  }}
+                  className="w-full pl-10 pr-4 py-2 border rounded-lg text-sm focus:outline-none focus:border-zinc-500 transition-colors placeholder:text-zinc-600"
+                />
+              </div>
+        
+              {/* Filters */}
+              <div className="flex gap-2 mb-8 flex-wrap">
+                {filters.map((filter) => (
+                  <button
+                    key={filter}
+                    onClick={() => setSelectedFilter(filter)}
+                    style={{
+                      backgroundColor:
+                        selectedFilter === filter ? colors.bgInput : "transparent",
+                      color:
+                        selectedFilter === filter ? colors.textPrimary : colors.textSecondary,
+                      borderColor:
+                        selectedFilter === filter ? colors.borderHover : colors.borderSubtle,
+                    }}
+                    className="text-sm px-3 py-1.5 rounded-lg border transition-colors hover:border-zinc-600"
+                  >
+                    {filter}
+                  </button>
+                ))}
+              </div>
+        
+              {/* Gallery Grid */}
+              <div className="grid grid-cols-3 gap-6">
+                {filtered.map((mob) => (
+                  <div
+                    key={mob.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
+                      setLibraryBaseId(mob.id);
+                      setCurrentView("ai");
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setLibraryBaseId(mob.id);
+                        setCurrentView("ai");
+                      }
+                    }}
+                    style={{
+                      backgroundColor: colors.bgElevated,
+                      borderColor: colors.borderSubtle,
+                    }}
+                    className="border rounded-lg overflow-hidden transition-colors group hover:border-emerald-900/40 cursor-pointer"
+                  >
+                    <GallerySkinPreview
+                      item={mob}
+                      className="w-full h-40 flex items-center justify-center relative overflow-hidden"
+                      imgClassName="h-36 w-36 sm:h-40 sm:w-40"
+                    />
+                    <div className="p-4">
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <h3 style={{ color: colors.textPrimary }} className="text-sm font-medium">
+                          {mob.name}
+                        </h3>
+                        <span
+                          style={{
+                            backgroundColor: colors.bgInput,
+                            color: mob.kind === "vanilla" ? colors.accent : "#a78bfa",
+                          }}
+                          className="text-[9px] uppercase tracking-wide px-1.5 py-0.5 rounded shrink-0"
+                        >
+                          {mob.kind === "vanilla" ? "Vanilla" : "Concept"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs">
+                        <p style={{ color: colors.textMuted }}>{mob.category}</p>
+                        <p style={{ color: colors.textMuted }}>{mob.bones} bones</p>
+                      </div>
+                      <p style={{ color: colors.textMuted }} className="text-[10px] mt-2">
+                        MCP <code className="text-zinc-500">{mob.archetype}</code> / {mob.palette} · remix in AI Create
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+        
+              {filtered.length === 0 && (
+                <div className="text-center py-16">
+                  <Box className="w-12 h-12 mx-auto mb-4" style={{ color: colors.textMuted }} />
+                  <p style={{ color: colors.textMuted }} className="text-sm">
+                    No models found
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        }
+
+        const root = createRoot(document.getElementById("root"));
+        root.render(<ModelMakerApp />);
+    </script>
+</body>
+</html>
